@@ -1,0 +1,3315 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
+<meta name="theme-color" content="#0f172a">
+<title>BLOKUS BLAST!</title>
+<style>
+:root{--panel:#1e293b;--panel2:#273549;--text:#f8fafc;--muted:#a3b1c6;--line:rgba(255,255,255,.12);--gold:#facc15}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent;user-select:none;-webkit-user-select:none;min-width:0}
+[hidden]{display:none!important}
+html,body{overscroll-behavior:none}
+body{margin:0;font:16px/1.4 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;background:radial-gradient(circle at top,#1e1b4b,#0f172a 65%) fixed;color:var(--text);min-height:100dvh}
+button,input,select{font:inherit;color:inherit}
+button{cursor:pointer;touch-action:manipulation}
+button:focus-visible,input:focus-visible{outline:3px solid var(--gold);outline-offset:2px}
+button:disabled{opacity:.38;cursor:default}
+.app{max-width:520px;margin:auto;min-height:100dvh;display:flex;flex-direction:column;padding:calc(8px + env(safe-area-inset-top)) 10px calc(10px + env(safe-area-inset-bottom))}
+.top{display:flex;align-items:center;gap:6px;margin-bottom:6px}
+.logo{font-weight:900;font-size:1.2rem;letter-spacing:.5px;background:linear-gradient(90deg,#60a5fa,#facc15,#f87171,#4ade80);-webkit-background-clip:text;background-clip:text;color:transparent;margin-right:auto;white-space:nowrap}
+.sm{background:var(--panel);border:1px solid var(--line);border-radius:10px;padding:6px 10px;font-size:.85rem;font-weight:700;min-height:36px}
+.card{background:rgba(30,41,59,.92);border:1px solid var(--line);border-radius:16px;padding:14px;box-shadow:0 10px 25px rgba(0,0,0,.35);margin-bottom:10px}
+.card h2{margin:0 0 8px;font-size:1.1rem}
+.mut{color:var(--muted);font-size:.85rem;margin:0}
+.big{width:100%;border:0;border-radius:14px;padding:14px;font-weight:900;background:linear-gradient(135deg,#6366f1,#a855f7);box-shadow:0 6px 18px rgba(99,102,241,.35),inset 0 -3px 0 rgba(0,0,0,.25);margin-top:10px}
+.big.go{background:linear-gradient(135deg,#16a34a,#15803d);box-shadow:inset 0 -3px 0 rgba(0,0,0,.25)}
+.big.boom{background:linear-gradient(135deg,#ea580c,#dc2626);box-shadow:inset 0 -3px 0 rgba(0,0,0,.25)}
+.big.plain{background:var(--panel2);box-shadow:none;border:1px solid var(--line)}
+.field{width:100%;background:var(--panel2);border:1px solid var(--line);padding:12px;border-radius:12px;font-weight:700;user-select:text;-webkit-user-select:text}
+.code{font-size:1.5rem;text-align:center;letter-spacing:.3em;text-transform:uppercase}
+.net{background:#7c2d12;border-radius:10px;padding:7px 12px;margin-bottom:6px;font-size:.85rem;font-weight:700;display:flex;gap:10px;align-items:center;justify-content:space-between}
+@media(max-width:370px){.logo{font-size:1.02rem}.sm{padding:6px 8px}}
+/* lobby */
+.invite{display:grid;grid-template-columns:132px 1fr;gap:14px;align-items:center}
+#qr{background:#fff;border-radius:12px;padding:8px;line-height:0}#qr svg{width:100%;height:auto}
+.room{font-size:2.3rem;font-weight:900;letter-spacing:.1em;line-height:1.1}
+.seat{display:grid;grid-template-columns:40px 1fr auto;align-items:center;gap:10px;padding:8px;border-radius:12px;background:rgba(15,23,42,.55);margin-bottom:6px;width:100%;border:1px solid transparent;text-align:left}
+button.seat{border:1px dashed var(--line)}
+.seat b{display:block;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.opt{display:flex;justify-content:space-between;align-items:center;gap:10px;min-height:44px}
+.opt select{background:var(--panel2);border:1px solid var(--line);border-radius:10px;padding:8px}
+.opt input{width:24px;height:24px;accent-color:#a855f7}
+/* dice */
+.dice{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.dcard{background:rgba(15,23,42,.65);border:2px solid transparent;border-radius:14px;padding:12px;display:flex;flex-direction:column;align-items:center;gap:6px;font-weight:800;font-size:.9rem}
+.dcard.win{border-color:var(--gold);box-shadow:0 0 18px rgba(250,204,21,.35)}.dcard.out{opacity:.4}
+.die{width:54px;height:54px;border-radius:12px;background:linear-gradient(145deg,#fff,#cbd5e1);color:#0f172a;font-size:1.6rem;font-weight:900;display:grid;place-items:center;box-shadow:0 5px 12px rgba(0,0,0,.4),inset 0 -3px 0 #94a3b8}
+.die.rolling{animation:shake .18s infinite}
+/* game */
+.chips{display:grid;grid-auto-flow:column;grid-auto-columns:1fr;gap:6px;margin-bottom:6px}
+.chip{background:rgba(30,41,59,.85);border:2px solid rgba(255,255,255,.08);border-radius:12px;padding:4px;display:grid;grid-template-columns:24px 1fr;gap:0 5px;align-items:center;position:relative;text-align:left}
+.chip svg{grid-row:span 2}
+.chip.on{background:#334155;box-shadow:0 4px 14px rgba(0,0,0,.35)}.chip.off{opacity:.45}
+.chip b{font-size:.76rem;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;line-height:1.2}
+.chip span{font-size:.7rem;color:var(--muted);font-weight:700;white-space:nowrap;line-height:1.2}
+.badge{position:absolute;top:-7px;right:-3px;background:#dc2626;color:#fff!important;font-size:.68rem;font-weight:900;padding:1px 6px;border-radius:99px}
+.bwrap{position:relative;width:min(100%,calc(100dvh - 318px));min-width:min(100%,280px);margin:0 auto;aspect-ratio:1;background:#0b1220;border-radius:12px;padding:5px;border:2px solid var(--line)}
+.bwrap.mine{box-shadow:0 0 0 2px var(--me),0 0 26px -4px var(--me)}
+.bwrap.shake{animation:bshake .42s}
+#board{width:100%;height:100%;display:block;touch-action:none;border-radius:6px}
+.hint{font-size:.85rem;font-weight:700;text-align:center;min-height:2.7em;display:flex;align-items:center;justify-content:center;gap:8px;line-height:1.3}
+.clock{font-variant-numeric:tabular-nums;background:var(--panel2);border-radius:8px;padding:2px 8px}.clock.low{background:#b91c1c}
+.ctrl{display:grid;grid-template-columns:repeat(4,1fr) 1.7fr;gap:6px}
+.ctrl button{border:1px solid var(--line);border-radius:11px;background:var(--panel2);font-weight:800;font-size:.72rem;min-height:48px;padding:2px;line-height:1.15}
+.ctrl button i{font-style:normal;display:block;font-size:1.05rem}
+.ctrl .place{background:linear-gradient(135deg,#16a34a,#15803d);font-size:1rem}.ctrl .bomb{background:linear-gradient(135deg,#ea580c,#dc2626)}
+.trow{display:flex;align-items:center;gap:6px;margin:6px 0 4px;font-size:.82rem;font-weight:800}.trow span{margin-right:auto}
+.tray{display:flex;gap:7px;overflow-x:auto;padding:7px 5px;background:rgba(15,23,42,.7);border-radius:14px;border:1px solid var(--line)}
+.pc{flex:none;width:60px;height:60px;background:var(--panel);border:2px solid rgba(255,255,255,.08);border-radius:12px;display:grid;place-items:center;padding:4px;touch-action:pan-x}
+.pc.sel{border-color:var(--gold);background:#334155}.pc.no{opacity:.28}
+.emotes{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}.emotes button{padding:12px 4px;border-radius:12px;background:var(--panel2);border:1px solid var(--line);font-weight:700}
+.toast{position:fixed;top:calc(12px + env(safe-area-inset-top));left:50%;transform:translate(-50%,-180%);background:#0f172a;border:2px solid var(--gold);border-radius:18px;padding:7px 16px 7px 10px;display:flex;align-items:center;gap:10px;z-index:60;box-shadow:0 12px 30px rgba(0,0,0,.55);transition:transform .28s cubic-bezier(.22,1.28,.36,1);pointer-events:none;width:max-content;max-width:94vw}
+.toast.show{transform:translate(-50%,0)}.toast b{display:block;font-size:.9rem}.toast small{color:#cbd5e1}
+.back{position:fixed;inset:0;background:rgba(2,6,23,.78);display:grid;place-items:center;padding:16px;z-index:50}
+.modal{width:100%;max-width:390px;max-height:90dvh;overflow:auto;background:var(--panel);border:1px solid var(--line);border-radius:18px;padding:18px;text-align:center}
+.modal h3{margin:0 0 8px;font-size:1.15rem}.modal ul{text-align:left;padding-left:20px;margin:8px 0;font-size:.92rem}.modal li{margin-bottom:6px}
+.pair{display:flex;justify-content:center;gap:14px;margin:14px 0}
+#fx{position:fixed;inset:0;pointer-events:none;z-index:55;width:100%;height:100%}
+.score{font-weight:900;font-size:1.2rem}
+@keyframes shake{25%{transform:rotate(-10deg) scale(1.06)}75%{transform:rotate(10deg) scale(1.06)}}
+@keyframes bshake{20%{transform:translate(-6px,4px)}40%{transform:translate(6px,-4px)}60%{transform:translate(-4px,-3px)}80%{transform:translate(4px,3px)}}
+/* wide screens: unfolded phones, tablets, laptops, TVs */
+@media(min-width:700px){
+ body.playing .app{max-width:1240px}
+ body.playing #game{display:grid;grid-template-columns:minmax(0,1fr) minmax(270px,340px);gap:6px 16px;align-items:start}
+ .bwrap{grid-row:1/9;width:min(100%,calc(100dvh - 76px))}
+ .chips{grid-auto-flow:row;grid-template-columns:1fr 1fr}
+ .chip{padding:7px;grid-template-columns:32px 1fr}.chip svg{width:32px;height:32px}.chip b{font-size:.95rem}.chip span{font-size:.82rem}
+ .tray{flex-wrap:wrap;overflow:visible;justify-content:center;gap:5px}.pc{width:52px;height:52px;touch-action:none}
+ .hint{font-size:1rem}
+}
+@media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+<canvas id="fx"></canvas>
+<div class="toast" id="toast" role="status"><div id="tface"></div><div><b id="t1"></b><small id="t2"></small></div></div>
+<div class="app">
+  <div class="top"><div class="logo">BLOKUS BLAST!</div>
+    <button class="sm" id="helpBtn">Rules</button><button class="sm" id="muteBtn" aria-label="Sound on or off">🔊</button><button class="sm" id="menuBtn" hidden>Menu</button></div>
+  <div class="net" id="net" hidden><span id="netTxt"></span><button class="sm" id="netBtn" hidden></button></div>
+
+  <section id="home">
+    <div class="card" id="resume" hidden><h2>Game in progress</h2><p class="mut" id="resumeTxt"></p><button class="big go" id="resumeBtn">Pick up where we left off</button></div>
+    <div class="card"><h2>Your name</h2><input class="field" id="name" maxlength="14" autocomplete="off" placeholder="Type your name" aria-label="Your name"></div>
+    <div class="card" id="joinCard"><h2>Join a game</h2><input class="field code" id="code" maxlength="5" autocomplete="off" autocapitalize="characters" spellcheck="false" placeholder="CODE" aria-label="Room code"><button class="big go" id="joinBtn">Join</button></div>
+    <div class="card" id="hostCard"><h2>Start a new game</h2><p class="mut">You get a room code for the others. Your phone runs the game, so keep this page open.</p><button class="big" id="hostBtn">Host a game</button></div>
+  </section>
+
+  <section id="lobby" hidden>
+    <div class="card"><div class="invite"><div id="qr"></div><div><p class="mut">Room code</p><div class="room" id="roomCode"></div><button class="sm" id="shareBtn" style="margin-top:8px">Copy invite link</button></div></div><p class="mut" id="fileNote" hidden style="margin-top:10px">This page is open as a file, so there's no link to share yet. Others can open the same file on their phone and type the code.</p></div>
+    <div class="card"><h2>Players</h2><div id="seats"></div><p class="mut" id="watchTxt"></p></div>
+    <div class="card" id="opts" hidden><h2>Game options</h2>
+      <label class="opt">Bots fill empty seats<input type="checkbox" id="oBots"></label>
+      <label class="opt">Bot skill<select id="oTough"><option value="0">Easy</option><option value="1">Tough</option></select></label>
+      <label class="opt">Turn timer<select id="oTimer"><option value="0">Off</option><option value="30">30 seconds</option><option value="60">60 seconds</option><option value="90">90 seconds</option></select></label></div>
+    <button class="big go" id="startBtn" hidden>Start game</button><p class="mut" id="waitTxt" style="text-align:center"></p>
+  </section>
+
+  <section id="roll" hidden><div class="card"><h2>Who goes first?</h2><p class="mut" id="rollTxt" style="margin-bottom:12px"></p><div class="dice" id="dice"></div>
+    <button class="big" id="rollBtn">🎲 Roll my die</button><button class="big plain" id="rollAllBtn" hidden>Roll for everyone who hasn't</button></div></section>
+
+  <section id="game" hidden>
+    <div class="chips" id="chips"></div>
+    <div class="bwrap" id="bwrap"><canvas id="board"></canvas></div>
+    <div class="hint"><span id="hint"></span><span class="clock" id="clock" hidden></span></div>
+    <div class="ctrl" id="ctrl"><button id="rotBtn"><i>↻</i>Rotate</button><button id="flipBtn"><i>⇄</i>Flip</button><button id="hintBtn"><i>💡</i>Hint</button><button id="bombBtn" class="bomb"><i>💣</i>Bomb</button><button id="placeBtn" class="place">✔ Place</button></div>
+    <div class="trow" id="trow"><span id="trayTxt"></span><button class="sm" id="emoteBtn">😀 React</button><button class="sm" id="passBtn">I'm done</button></div>
+    <div class="tray" id="tray"></div>
+  </section>
+
+  <section id="over" hidden><div class="card" style="text-align:center"><h2 style="font-size:1.35rem">🏆 Victory Podium</h2><p class="mut" style="margin-bottom:12px">-1 per unplaced square. All placed: +15, or +20 if the last piece was the single square.</p><div id="podium"></div>
+    <button class="big go" id="againBtn" hidden>Play again</button><button class="big plain" id="peekBtn">See the final board</button><p class="mut" id="againTxt" style="margin-top:10px"></p></div></section>
+</div>
+<div id="modals"></div>
+<script>//---------------------------------------------------------------------
+//
+// QR Code Generator for JavaScript
+//
+// Copyright (c) 2009 Kazuhiko Arase
+//
+// URL: http://www.d-project.com/
+//
+// Licensed under the MIT license:
+//  http://www.opensource.org/licenses/mit-license.php
+//
+// The word 'QR Code' is registered trademark of
+// DENSO WAVE INCORPORATED
+//  http://www.denso-wave.com/qrcode/faqpatent-e.html
+//
+//---------------------------------------------------------------------
+
+var qrcode = function() {
+
+  //---------------------------------------------------------------------
+  // qrcode
+  //---------------------------------------------------------------------
+
+  /**
+   * qrcode
+   * @param typeNumber 1 to 40
+   * @param errorCorrectionLevel 'L','M','Q','H'
+   */
+  var qrcode = function(typeNumber, errorCorrectionLevel) {
+
+    var PAD0 = 0xEC;
+    var PAD1 = 0x11;
+
+    var _typeNumber = typeNumber;
+    var _errorCorrectionLevel = QRErrorCorrectionLevel[errorCorrectionLevel];
+    var _modules = null;
+    var _moduleCount = 0;
+    var _dataCache = null;
+    var _dataList = [];
+
+    var _this = {};
+
+    var makeImpl = function(test, maskPattern) {
+
+      _moduleCount = _typeNumber * 4 + 17;
+      _modules = function(moduleCount) {
+        var modules = new Array(moduleCount);
+        for (var row = 0; row < moduleCount; row += 1) {
+          modules[row] = new Array(moduleCount);
+          for (var col = 0; col < moduleCount; col += 1) {
+            modules[row][col] = null;
+          }
+        }
+        return modules;
+      }(_moduleCount);
+
+      setupPositionProbePattern(0, 0);
+      setupPositionProbePattern(_moduleCount - 7, 0);
+      setupPositionProbePattern(0, _moduleCount - 7);
+      setupPositionAdjustPattern();
+      setupTimingPattern();
+      setupTypeInfo(test, maskPattern);
+
+      if (_typeNumber >= 7) {
+        setupTypeNumber(test);
+      }
+
+      if (_dataCache == null) {
+        _dataCache = createData(_typeNumber, _errorCorrectionLevel, _dataList);
+      }
+
+      mapData(_dataCache, maskPattern);
+    };
+
+    var setupPositionProbePattern = function(row, col) {
+
+      for (var r = -1; r <= 7; r += 1) {
+
+        if (row + r <= -1 || _moduleCount <= row + r) continue;
+
+        for (var c = -1; c <= 7; c += 1) {
+
+          if (col + c <= -1 || _moduleCount <= col + c) continue;
+
+          if ( (0 <= r && r <= 6 && (c == 0 || c == 6) )
+              || (0 <= c && c <= 6 && (r == 0 || r == 6) )
+              || (2 <= r && r <= 4 && 2 <= c && c <= 4) ) {
+            _modules[row + r][col + c] = true;
+          } else {
+            _modules[row + r][col + c] = false;
+          }
+        }
+      }
+    };
+
+    var getBestMaskPattern = function() {
+
+      var minLostPoint = 0;
+      var pattern = 0;
+
+      for (var i = 0; i < 8; i += 1) {
+
+        makeImpl(true, i);
+
+        var lostPoint = QRUtil.getLostPoint(_this);
+
+        if (i == 0 || minLostPoint > lostPoint) {
+          minLostPoint = lostPoint;
+          pattern = i;
+        }
+      }
+
+      return pattern;
+    };
+
+    var setupTimingPattern = function() {
+
+      for (var r = 8; r < _moduleCount - 8; r += 1) {
+        if (_modules[r][6] != null) {
+          continue;
+        }
+        _modules[r][6] = (r % 2 == 0);
+      }
+
+      for (var c = 8; c < _moduleCount - 8; c += 1) {
+        if (_modules[6][c] != null) {
+          continue;
+        }
+        _modules[6][c] = (c % 2 == 0);
+      }
+    };
+
+    var setupPositionAdjustPattern = function() {
+
+      var pos = QRUtil.getPatternPosition(_typeNumber);
+
+      for (var i = 0; i < pos.length; i += 1) {
+
+        for (var j = 0; j < pos.length; j += 1) {
+
+          var row = pos[i];
+          var col = pos[j];
+
+          if (_modules[row][col] != null) {
+            continue;
+          }
+
+          for (var r = -2; r <= 2; r += 1) {
+
+            for (var c = -2; c <= 2; c += 1) {
+
+              if (r == -2 || r == 2 || c == -2 || c == 2
+                  || (r == 0 && c == 0) ) {
+                _modules[row + r][col + c] = true;
+              } else {
+                _modules[row + r][col + c] = false;
+              }
+            }
+          }
+        }
+      }
+    };
+
+    var setupTypeNumber = function(test) {
+
+      var bits = QRUtil.getBCHTypeNumber(_typeNumber);
+
+      for (var i = 0; i < 18; i += 1) {
+        var mod = (!test && ( (bits >> i) & 1) == 1);
+        _modules[Math.floor(i / 3)][i % 3 + _moduleCount - 8 - 3] = mod;
+      }
+
+      for (var i = 0; i < 18; i += 1) {
+        var mod = (!test && ( (bits >> i) & 1) == 1);
+        _modules[i % 3 + _moduleCount - 8 - 3][Math.floor(i / 3)] = mod;
+      }
+    };
+
+    var setupTypeInfo = function(test, maskPattern) {
+
+      var data = (_errorCorrectionLevel << 3) | maskPattern;
+      var bits = QRUtil.getBCHTypeInfo(data);
+
+      // vertical
+      for (var i = 0; i < 15; i += 1) {
+
+        var mod = (!test && ( (bits >> i) & 1) == 1);
+
+        if (i < 6) {
+          _modules[i][8] = mod;
+        } else if (i < 8) {
+          _modules[i + 1][8] = mod;
+        } else {
+          _modules[_moduleCount - 15 + i][8] = mod;
+        }
+      }
+
+      // horizontal
+      for (var i = 0; i < 15; i += 1) {
+
+        var mod = (!test && ( (bits >> i) & 1) == 1);
+
+        if (i < 8) {
+          _modules[8][_moduleCount - i - 1] = mod;
+        } else if (i < 9) {
+          _modules[8][15 - i - 1 + 1] = mod;
+        } else {
+          _modules[8][15 - i - 1] = mod;
+        }
+      }
+
+      // fixed module
+      _modules[_moduleCount - 8][8] = (!test);
+    };
+
+    var mapData = function(data, maskPattern) {
+
+      var inc = -1;
+      var row = _moduleCount - 1;
+      var bitIndex = 7;
+      var byteIndex = 0;
+      var maskFunc = QRUtil.getMaskFunction(maskPattern);
+
+      for (var col = _moduleCount - 1; col > 0; col -= 2) {
+
+        if (col == 6) col -= 1;
+
+        while (true) {
+
+          for (var c = 0; c < 2; c += 1) {
+
+            if (_modules[row][col - c] == null) {
+
+              var dark = false;
+
+              if (byteIndex < data.length) {
+                dark = ( ( (data[byteIndex] >>> bitIndex) & 1) == 1);
+              }
+
+              var mask = maskFunc(row, col - c);
+
+              if (mask) {
+                dark = !dark;
+              }
+
+              _modules[row][col - c] = dark;
+              bitIndex -= 1;
+
+              if (bitIndex == -1) {
+                byteIndex += 1;
+                bitIndex = 7;
+              }
+            }
+          }
+
+          row += inc;
+
+          if (row < 0 || _moduleCount <= row) {
+            row -= inc;
+            inc = -inc;
+            break;
+          }
+        }
+      }
+    };
+
+    var createBytes = function(buffer, rsBlocks) {
+
+      var offset = 0;
+
+      var maxDcCount = 0;
+      var maxEcCount = 0;
+
+      var dcdata = new Array(rsBlocks.length);
+      var ecdata = new Array(rsBlocks.length);
+
+      for (var r = 0; r < rsBlocks.length; r += 1) {
+
+        var dcCount = rsBlocks[r].dataCount;
+        var ecCount = rsBlocks[r].totalCount - dcCount;
+
+        maxDcCount = Math.max(maxDcCount, dcCount);
+        maxEcCount = Math.max(maxEcCount, ecCount);
+
+        dcdata[r] = new Array(dcCount);
+
+        for (var i = 0; i < dcdata[r].length; i += 1) {
+          dcdata[r][i] = 0xff & buffer.getBuffer()[i + offset];
+        }
+        offset += dcCount;
+
+        var rsPoly = QRUtil.getErrorCorrectPolynomial(ecCount);
+        var rawPoly = qrPolynomial(dcdata[r], rsPoly.getLength() - 1);
+
+        var modPoly = rawPoly.mod(rsPoly);
+        ecdata[r] = new Array(rsPoly.getLength() - 1);
+        for (var i = 0; i < ecdata[r].length; i += 1) {
+          var modIndex = i + modPoly.getLength() - ecdata[r].length;
+          ecdata[r][i] = (modIndex >= 0)? modPoly.getAt(modIndex) : 0;
+        }
+      }
+
+      var totalCodeCount = 0;
+      for (var i = 0; i < rsBlocks.length; i += 1) {
+        totalCodeCount += rsBlocks[i].totalCount;
+      }
+
+      var data = new Array(totalCodeCount);
+      var index = 0;
+
+      for (var i = 0; i < maxDcCount; i += 1) {
+        for (var r = 0; r < rsBlocks.length; r += 1) {
+          if (i < dcdata[r].length) {
+            data[index] = dcdata[r][i];
+            index += 1;
+          }
+        }
+      }
+
+      for (var i = 0; i < maxEcCount; i += 1) {
+        for (var r = 0; r < rsBlocks.length; r += 1) {
+          if (i < ecdata[r].length) {
+            data[index] = ecdata[r][i];
+            index += 1;
+          }
+        }
+      }
+
+      return data;
+    };
+
+    var createData = function(typeNumber, errorCorrectionLevel, dataList) {
+
+      var rsBlocks = QRRSBlock.getRSBlocks(typeNumber, errorCorrectionLevel);
+
+      var buffer = qrBitBuffer();
+
+      for (var i = 0; i < dataList.length; i += 1) {
+        var data = dataList[i];
+        buffer.put(data.getMode(), 4);
+        buffer.put(data.getLength(), QRUtil.getLengthInBits(data.getMode(), typeNumber) );
+        data.write(buffer);
+      }
+
+      // calc num max data.
+      var totalDataCount = 0;
+      for (var i = 0; i < rsBlocks.length; i += 1) {
+        totalDataCount += rsBlocks[i].dataCount;
+      }
+
+      if (buffer.getLengthInBits() > totalDataCount * 8) {
+        throw 'code length overflow. ('
+          + buffer.getLengthInBits()
+          + '>'
+          + totalDataCount * 8
+          + ')';
+      }
+
+      // end code
+      if (buffer.getLengthInBits() + 4 <= totalDataCount * 8) {
+        buffer.put(0, 4);
+      }
+
+      // padding
+      while (buffer.getLengthInBits() % 8 != 0) {
+        buffer.putBit(false);
+      }
+
+      // padding
+      while (true) {
+
+        if (buffer.getLengthInBits() >= totalDataCount * 8) {
+          break;
+        }
+        buffer.put(PAD0, 8);
+
+        if (buffer.getLengthInBits() >= totalDataCount * 8) {
+          break;
+        }
+        buffer.put(PAD1, 8);
+      }
+
+      return createBytes(buffer, rsBlocks);
+    };
+
+    _this.addData = function(data, mode) {
+
+      mode = mode || 'Byte';
+
+      var newData = null;
+
+      switch(mode) {
+      case 'Numeric' :
+        newData = qrNumber(data);
+        break;
+      case 'Alphanumeric' :
+        newData = qrAlphaNum(data);
+        break;
+      case 'Byte' :
+        newData = qr8BitByte(data);
+        break;
+      case 'Kanji' :
+        newData = qrKanji(data);
+        break;
+      default :
+        throw 'mode:' + mode;
+      }
+
+      _dataList.push(newData);
+      _dataCache = null;
+    };
+
+    _this.isDark = function(row, col) {
+      if (row < 0 || _moduleCount <= row || col < 0 || _moduleCount <= col) {
+        throw row + ',' + col;
+      }
+      return _modules[row][col];
+    };
+
+    _this.getModuleCount = function() {
+      return _moduleCount;
+    };
+
+    _this.make = function() {
+      if (_typeNumber < 1) {
+        var typeNumber = 1;
+
+        for (; typeNumber < 40; typeNumber++) {
+          var rsBlocks = QRRSBlock.getRSBlocks(typeNumber, _errorCorrectionLevel);
+          var buffer = qrBitBuffer();
+
+          for (var i = 0; i < _dataList.length; i++) {
+            var data = _dataList[i];
+            buffer.put(data.getMode(), 4);
+            buffer.put(data.getLength(), QRUtil.getLengthInBits(data.getMode(), typeNumber) );
+            data.write(buffer);
+          }
+
+          var totalDataCount = 0;
+          for (var i = 0; i < rsBlocks.length; i++) {
+            totalDataCount += rsBlocks[i].dataCount;
+          }
+
+          if (buffer.getLengthInBits() <= totalDataCount * 8) {
+            break;
+          }
+        }
+
+        _typeNumber = typeNumber;
+      }
+
+      makeImpl(false, getBestMaskPattern() );
+    };
+
+    _this.createTableTag = function(cellSize, margin) {
+
+      cellSize = cellSize || 2;
+      margin = (typeof margin == 'undefined')? cellSize * 4 : margin;
+
+      var qrHtml = '';
+
+      qrHtml += '<table style="';
+      qrHtml += ' border-width: 0px; border-style: none;';
+      qrHtml += ' border-collapse: collapse;';
+      qrHtml += ' padding: 0px; margin: ' + margin + 'px;';
+      qrHtml += '">';
+      qrHtml += '<tbody>';
+
+      for (var r = 0; r < _this.getModuleCount(); r += 1) {
+
+        qrHtml += '<tr>';
+
+        for (var c = 0; c < _this.getModuleCount(); c += 1) {
+          qrHtml += '<td style="';
+          qrHtml += ' border-width: 0px; border-style: none;';
+          qrHtml += ' border-collapse: collapse;';
+          qrHtml += ' padding: 0px; margin: 0px;';
+          qrHtml += ' width: ' + cellSize + 'px;';
+          qrHtml += ' height: ' + cellSize + 'px;';
+          qrHtml += ' background-color: ';
+          qrHtml += _this.isDark(r, c)? '#000000' : '#ffffff';
+          qrHtml += ';';
+          qrHtml += '"/>';
+        }
+
+        qrHtml += '</tr>';
+      }
+
+      qrHtml += '</tbody>';
+      qrHtml += '</table>';
+
+      return qrHtml;
+    };
+
+    _this.createSvgTag = function(cellSize, margin, alt, title) {
+
+      var opts = {};
+      if (typeof arguments[0] == 'object') {
+        // Called by options.
+        opts = arguments[0];
+        // overwrite cellSize and margin.
+        cellSize = opts.cellSize;
+        margin = opts.margin;
+        alt = opts.alt;
+        title = opts.title;
+      }
+
+      cellSize = cellSize || 2;
+      margin = (typeof margin == 'undefined')? cellSize * 4 : margin;
+
+      // Compose alt property surrogate
+      alt = (typeof alt === 'string') ? {text: alt} : alt || {};
+      alt.text = alt.text || null;
+      alt.id = (alt.text) ? alt.id || 'qrcode-description' : null;
+
+      // Compose title property surrogate
+      title = (typeof title === 'string') ? {text: title} : title || {};
+      title.text = title.text || null;
+      title.id = (title.text) ? title.id || 'qrcode-title' : null;
+
+      var size = _this.getModuleCount() * cellSize + margin * 2;
+      var c, mc, r, mr, qrSvg='', rect;
+
+      rect = 'l' + cellSize + ',0 0,' + cellSize +
+        ' -' + cellSize + ',0 0,-' + cellSize + 'z ';
+
+      qrSvg += '<svg version="1.1" xmlns="http://www.w3.org/2000/svg"';
+      qrSvg += !opts.scalable ? ' width="' + size + 'px" height="' + size + 'px"' : '';
+      qrSvg += ' viewBox="0 0 ' + size + ' ' + size + '" ';
+      qrSvg += ' preserveAspectRatio="xMinYMin meet"';
+      qrSvg += (title.text || alt.text) ? ' role="img" aria-labelledby="' +
+          escapeXml([title.id, alt.id].join(' ').trim() ) + '"' : '';
+      qrSvg += '>';
+      qrSvg += (title.text) ? '<title id="' + escapeXml(title.id) + '">' +
+          escapeXml(title.text) + '</title>' : '';
+      qrSvg += (alt.text) ? '<description id="' + escapeXml(alt.id) + '">' +
+          escapeXml(alt.text) + '</description>' : '';
+      qrSvg += '<rect width="100%" height="100%" fill="white" cx="0" cy="0"/>';
+      qrSvg += '<path d="';
+
+      for (r = 0; r < _this.getModuleCount(); r += 1) {
+        mr = r * cellSize + margin;
+        for (c = 0; c < _this.getModuleCount(); c += 1) {
+          if (_this.isDark(r, c) ) {
+            mc = c*cellSize+margin;
+            qrSvg += 'M' + mc + ',' + mr + rect;
+          }
+        }
+      }
+
+      qrSvg += '" stroke="transparent" fill="black"/>';
+      qrSvg += '</svg>';
+
+      return qrSvg;
+    };
+
+    _this.createDataURL = function(cellSize, margin) {
+
+      cellSize = cellSize || 2;
+      margin = (typeof margin == 'undefined')? cellSize * 4 : margin;
+
+      var size = _this.getModuleCount() * cellSize + margin * 2;
+      var min = margin;
+      var max = size - margin;
+
+      return createDataURL(size, size, function(x, y) {
+        if (min <= x && x < max && min <= y && y < max) {
+          var c = Math.floor( (x - min) / cellSize);
+          var r = Math.floor( (y - min) / cellSize);
+          return _this.isDark(r, c)? 0 : 1;
+        } else {
+          return 1;
+        }
+      } );
+    };
+
+    _this.createImgTag = function(cellSize, margin, alt) {
+
+      cellSize = cellSize || 2;
+      margin = (typeof margin == 'undefined')? cellSize * 4 : margin;
+
+      var size = _this.getModuleCount() * cellSize + margin * 2;
+
+      var img = '';
+      img += '<img';
+      img += '\u0020src="';
+      img += _this.createDataURL(cellSize, margin);
+      img += '"';
+      img += '\u0020width="';
+      img += size;
+      img += '"';
+      img += '\u0020height="';
+      img += size;
+      img += '"';
+      if (alt) {
+        img += '\u0020alt="';
+        img += escapeXml(alt);
+        img += '"';
+      }
+      img += '/>';
+
+      return img;
+    };
+
+    var escapeXml = function(s) {
+      var escaped = '';
+      for (var i = 0; i < s.length; i += 1) {
+        var c = s.charAt(i);
+        switch(c) {
+        case '<': escaped += '&lt;'; break;
+        case '>': escaped += '&gt;'; break;
+        case '&': escaped += '&amp;'; break;
+        case '"': escaped += '&quot;'; break;
+        default : escaped += c; break;
+        }
+      }
+      return escaped;
+    };
+
+    var _createHalfASCII = function(margin) {
+      var cellSize = 1;
+      margin = (typeof margin == 'undefined')? cellSize * 2 : margin;
+
+      var size = _this.getModuleCount() * cellSize + margin * 2;
+      var min = margin;
+      var max = size - margin;
+
+      var y, x, r1, r2, p;
+
+      var blocks = {
+        '██': '█',
+        '█ ': '▀',
+        ' █': '▄',
+        '  ': ' '
+      };
+
+      var blocksLastLineNoMargin = {
+        '██': '▀',
+        '█ ': '▀',
+        ' █': ' ',
+        '  ': ' '
+      };
+
+      var ascii = '';
+      for (y = 0; y < size; y += 2) {
+        r1 = Math.floor((y - min) / cellSize);
+        r2 = Math.floor((y + 1 - min) / cellSize);
+        for (x = 0; x < size; x += 1) {
+          p = '█';
+
+          if (min <= x && x < max && min <= y && y < max && _this.isDark(r1, Math.floor((x - min) / cellSize))) {
+            p = ' ';
+          }
+
+          if (min <= x && x < max && min <= y+1 && y+1 < max && _this.isDark(r2, Math.floor((x - min) / cellSize))) {
+            p += ' ';
+          }
+          else {
+            p += '█';
+          }
+
+          // Output 2 characters per pixel, to create full square. 1 character per pixels gives only half width of square.
+          ascii += (margin < 1 && y+1 >= max) ? blocksLastLineNoMargin[p] : blocks[p];
+        }
+
+        ascii += '\n';
+      }
+
+      if (size % 2 && margin > 0) {
+        return ascii.substring(0, ascii.length - size - 1) + Array(size+1).join('▀');
+      }
+
+      return ascii.substring(0, ascii.length-1);
+    };
+
+    _this.createASCII = function(cellSize, margin) {
+      cellSize = cellSize || 1;
+
+      if (cellSize < 2) {
+        return _createHalfASCII(margin);
+      }
+
+      cellSize -= 1;
+      margin = (typeof margin == 'undefined')? cellSize * 2 : margin;
+
+      var size = _this.getModuleCount() * cellSize + margin * 2;
+      var min = margin;
+      var max = size - margin;
+
+      var y, x, r, p;
+
+      var white = Array(cellSize+1).join('██');
+      var black = Array(cellSize+1).join('  ');
+
+      var ascii = '';
+      var line = '';
+      for (y = 0; y < size; y += 1) {
+        r = Math.floor( (y - min) / cellSize);
+        line = '';
+        for (x = 0; x < size; x += 1) {
+          p = 1;
+
+          if (min <= x && x < max && min <= y && y < max && _this.isDark(r, Math.floor((x - min) / cellSize))) {
+            p = 0;
+          }
+
+          // Output 2 characters per pixel, to create full square. 1 character per pixels gives only half width of square.
+          line += p ? white : black;
+        }
+
+        for (r = 0; r < cellSize; r += 1) {
+          ascii += line + '\n';
+        }
+      }
+
+      return ascii.substring(0, ascii.length-1);
+    };
+
+    _this.renderTo2dContext = function(context, cellSize) {
+      cellSize = cellSize || 2;
+      var length = _this.getModuleCount();
+      for (var row = 0; row < length; row++) {
+        for (var col = 0; col < length; col++) {
+          context.fillStyle = _this.isDark(row, col) ? 'black' : 'white';
+          context.fillRect(col * cellSize, row * cellSize, cellSize, cellSize);
+        }
+      }
+    }
+
+    return _this;
+  };
+
+  //---------------------------------------------------------------------
+  // qrcode.stringToBytes
+  //---------------------------------------------------------------------
+
+  qrcode.stringToBytesFuncs = {
+    'default' : function(s) {
+      var bytes = [];
+      for (var i = 0; i < s.length; i += 1) {
+        var c = s.charCodeAt(i);
+        bytes.push(c & 0xff);
+      }
+      return bytes;
+    }
+  };
+
+  qrcode.stringToBytes = qrcode.stringToBytesFuncs['default'];
+
+  //---------------------------------------------------------------------
+  // qrcode.createStringToBytes
+  //---------------------------------------------------------------------
+
+  /**
+   * @param unicodeData base64 string of byte array.
+   * [16bit Unicode],[16bit Bytes], ...
+   * @param numChars
+   */
+  qrcode.createStringToBytes = function(unicodeData, numChars) {
+
+    // create conversion map.
+
+    var unicodeMap = function() {
+
+      var bin = base64DecodeInputStream(unicodeData);
+      var read = function() {
+        var b = bin.read();
+        if (b == -1) throw 'eof';
+        return b;
+      };
+
+      var count = 0;
+      var unicodeMap = {};
+      while (true) {
+        var b0 = bin.read();
+        if (b0 == -1) break;
+        var b1 = read();
+        var b2 = read();
+        var b3 = read();
+        var k = String.fromCharCode( (b0 << 8) | b1);
+        var v = (b2 << 8) | b3;
+        unicodeMap[k] = v;
+        count += 1;
+      }
+      if (count != numChars) {
+        throw count + ' != ' + numChars;
+      }
+
+      return unicodeMap;
+    }();
+
+    var unknownChar = '?'.charCodeAt(0);
+
+    return function(s) {
+      var bytes = [];
+      for (var i = 0; i < s.length; i += 1) {
+        var c = s.charCodeAt(i);
+        if (c < 128) {
+          bytes.push(c);
+        } else {
+          var b = unicodeMap[s.charAt(i)];
+          if (typeof b == 'number') {
+            if ( (b & 0xff) == b) {
+              // 1byte
+              bytes.push(b);
+            } else {
+              // 2bytes
+              bytes.push(b >>> 8);
+              bytes.push(b & 0xff);
+            }
+          } else {
+            bytes.push(unknownChar);
+          }
+        }
+      }
+      return bytes;
+    };
+  };
+
+  //---------------------------------------------------------------------
+  // QRMode
+  //---------------------------------------------------------------------
+
+  var QRMode = {
+    MODE_NUMBER :    1 << 0,
+    MODE_ALPHA_NUM : 1 << 1,
+    MODE_8BIT_BYTE : 1 << 2,
+    MODE_KANJI :     1 << 3
+  };
+
+  //---------------------------------------------------------------------
+  // QRErrorCorrectionLevel
+  //---------------------------------------------------------------------
+
+  var QRErrorCorrectionLevel = {
+    L : 1,
+    M : 0,
+    Q : 3,
+    H : 2
+  };
+
+  //---------------------------------------------------------------------
+  // QRMaskPattern
+  //---------------------------------------------------------------------
+
+  var QRMaskPattern = {
+    PATTERN000 : 0,
+    PATTERN001 : 1,
+    PATTERN010 : 2,
+    PATTERN011 : 3,
+    PATTERN100 : 4,
+    PATTERN101 : 5,
+    PATTERN110 : 6,
+    PATTERN111 : 7
+  };
+
+  //---------------------------------------------------------------------
+  // QRUtil
+  //---------------------------------------------------------------------
+
+  var QRUtil = function() {
+
+    var PATTERN_POSITION_TABLE = [
+      [],
+      [6, 18],
+      [6, 22],
+      [6, 26],
+      [6, 30],
+      [6, 34],
+      [6, 22, 38],
+      [6, 24, 42],
+      [6, 26, 46],
+      [6, 28, 50],
+      [6, 30, 54],
+      [6, 32, 58],
+      [6, 34, 62],
+      [6, 26, 46, 66],
+      [6, 26, 48, 70],
+      [6, 26, 50, 74],
+      [6, 30, 54, 78],
+      [6, 30, 56, 82],
+      [6, 30, 58, 86],
+      [6, 34, 62, 90],
+      [6, 28, 50, 72, 94],
+      [6, 26, 50, 74, 98],
+      [6, 30, 54, 78, 102],
+      [6, 28, 54, 80, 106],
+      [6, 32, 58, 84, 110],
+      [6, 30, 58, 86, 114],
+      [6, 34, 62, 90, 118],
+      [6, 26, 50, 74, 98, 122],
+      [6, 30, 54, 78, 102, 126],
+      [6, 26, 52, 78, 104, 130],
+      [6, 30, 56, 82, 108, 134],
+      [6, 34, 60, 86, 112, 138],
+      [6, 30, 58, 86, 114, 142],
+      [6, 34, 62, 90, 118, 146],
+      [6, 30, 54, 78, 102, 126, 150],
+      [6, 24, 50, 76, 102, 128, 154],
+      [6, 28, 54, 80, 106, 132, 158],
+      [6, 32, 58, 84, 110, 136, 162],
+      [6, 26, 54, 82, 110, 138, 166],
+      [6, 30, 58, 86, 114, 142, 170]
+    ];
+    var G15 = (1 << 10) | (1 << 8) | (1 << 5) | (1 << 4) | (1 << 2) | (1 << 1) | (1 << 0);
+    var G18 = (1 << 12) | (1 << 11) | (1 << 10) | (1 << 9) | (1 << 8) | (1 << 5) | (1 << 2) | (1 << 0);
+    var G15_MASK = (1 << 14) | (1 << 12) | (1 << 10) | (1 << 4) | (1 << 1);
+
+    var _this = {};
+
+    var getBCHDigit = function(data) {
+      var digit = 0;
+      while (data != 0) {
+        digit += 1;
+        data >>>= 1;
+      }
+      return digit;
+    };
+
+    _this.getBCHTypeInfo = function(data) {
+      var d = data << 10;
+      while (getBCHDigit(d) - getBCHDigit(G15) >= 0) {
+        d ^= (G15 << (getBCHDigit(d) - getBCHDigit(G15) ) );
+      }
+      return ( (data << 10) | d) ^ G15_MASK;
+    };
+
+    _this.getBCHTypeNumber = function(data) {
+      var d = data << 12;
+      while (getBCHDigit(d) - getBCHDigit(G18) >= 0) {
+        d ^= (G18 << (getBCHDigit(d) - getBCHDigit(G18) ) );
+      }
+      return (data << 12) | d;
+    };
+
+    _this.getPatternPosition = function(typeNumber) {
+      return PATTERN_POSITION_TABLE[typeNumber - 1];
+    };
+
+    _this.getMaskFunction = function(maskPattern) {
+
+      switch (maskPattern) {
+
+      case QRMaskPattern.PATTERN000 :
+        return function(i, j) { return (i + j) % 2 == 0; };
+      case QRMaskPattern.PATTERN001 :
+        return function(i, j) { return i % 2 == 0; };
+      case QRMaskPattern.PATTERN010 :
+        return function(i, j) { return j % 3 == 0; };
+      case QRMaskPattern.PATTERN011 :
+        return function(i, j) { return (i + j) % 3 == 0; };
+      case QRMaskPattern.PATTERN100 :
+        return function(i, j) { return (Math.floor(i / 2) + Math.floor(j / 3) ) % 2 == 0; };
+      case QRMaskPattern.PATTERN101 :
+        return function(i, j) { return (i * j) % 2 + (i * j) % 3 == 0; };
+      case QRMaskPattern.PATTERN110 :
+        return function(i, j) { return ( (i * j) % 2 + (i * j) % 3) % 2 == 0; };
+      case QRMaskPattern.PATTERN111 :
+        return function(i, j) { return ( (i * j) % 3 + (i + j) % 2) % 2 == 0; };
+
+      default :
+        throw 'bad maskPattern:' + maskPattern;
+      }
+    };
+
+    _this.getErrorCorrectPolynomial = function(errorCorrectLength) {
+      var a = qrPolynomial([1], 0);
+      for (var i = 0; i < errorCorrectLength; i += 1) {
+        a = a.multiply(qrPolynomial([1, QRMath.gexp(i)], 0) );
+      }
+      return a;
+    };
+
+    _this.getLengthInBits = function(mode, type) {
+
+      if (1 <= type && type < 10) {
+
+        // 1 - 9
+
+        switch(mode) {
+        case QRMode.MODE_NUMBER    : return 10;
+        case QRMode.MODE_ALPHA_NUM : return 9;
+        case QRMode.MODE_8BIT_BYTE : return 8;
+        case QRMode.MODE_KANJI     : return 8;
+        default :
+          throw 'mode:' + mode;
+        }
+
+      } else if (type < 27) {
+
+        // 10 - 26
+
+        switch(mode) {
+        case QRMode.MODE_NUMBER    : return 12;
+        case QRMode.MODE_ALPHA_NUM : return 11;
+        case QRMode.MODE_8BIT_BYTE : return 16;
+        case QRMode.MODE_KANJI     : return 10;
+        default :
+          throw 'mode:' + mode;
+        }
+
+      } else if (type < 41) {
+
+        // 27 - 40
+
+        switch(mode) {
+        case QRMode.MODE_NUMBER    : return 14;
+        case QRMode.MODE_ALPHA_NUM : return 13;
+        case QRMode.MODE_8BIT_BYTE : return 16;
+        case QRMode.MODE_KANJI     : return 12;
+        default :
+          throw 'mode:' + mode;
+        }
+
+      } else {
+        throw 'type:' + type;
+      }
+    };
+
+    _this.getLostPoint = function(qrcode) {
+
+      var moduleCount = qrcode.getModuleCount();
+
+      var lostPoint = 0;
+
+      // LEVEL1
+
+      for (var row = 0; row < moduleCount; row += 1) {
+        for (var col = 0; col < moduleCount; col += 1) {
+
+          var sameCount = 0;
+          var dark = qrcode.isDark(row, col);
+
+          for (var r = -1; r <= 1; r += 1) {
+
+            if (row + r < 0 || moduleCount <= row + r) {
+              continue;
+            }
+
+            for (var c = -1; c <= 1; c += 1) {
+
+              if (col + c < 0 || moduleCount <= col + c) {
+                continue;
+              }
+
+              if (r == 0 && c == 0) {
+                continue;
+              }
+
+              if (dark == qrcode.isDark(row + r, col + c) ) {
+                sameCount += 1;
+              }
+            }
+          }
+
+          if (sameCount > 5) {
+            lostPoint += (3 + sameCount - 5);
+          }
+        }
+      };
+
+      // LEVEL2
+
+      for (var row = 0; row < moduleCount - 1; row += 1) {
+        for (var col = 0; col < moduleCount - 1; col += 1) {
+          var count = 0;
+          if (qrcode.isDark(row, col) ) count += 1;
+          if (qrcode.isDark(row + 1, col) ) count += 1;
+          if (qrcode.isDark(row, col + 1) ) count += 1;
+          if (qrcode.isDark(row + 1, col + 1) ) count += 1;
+          if (count == 0 || count == 4) {
+            lostPoint += 3;
+          }
+        }
+      }
+
+      // LEVEL3
+
+      for (var row = 0; row < moduleCount; row += 1) {
+        for (var col = 0; col < moduleCount - 6; col += 1) {
+          if (qrcode.isDark(row, col)
+              && !qrcode.isDark(row, col + 1)
+              &&  qrcode.isDark(row, col + 2)
+              &&  qrcode.isDark(row, col + 3)
+              &&  qrcode.isDark(row, col + 4)
+              && !qrcode.isDark(row, col + 5)
+              &&  qrcode.isDark(row, col + 6) ) {
+            lostPoint += 40;
+          }
+        }
+      }
+
+      for (var col = 0; col < moduleCount; col += 1) {
+        for (var row = 0; row < moduleCount - 6; row += 1) {
+          if (qrcode.isDark(row, col)
+              && !qrcode.isDark(row + 1, col)
+              &&  qrcode.isDark(row + 2, col)
+              &&  qrcode.isDark(row + 3, col)
+              &&  qrcode.isDark(row + 4, col)
+              && !qrcode.isDark(row + 5, col)
+              &&  qrcode.isDark(row + 6, col) ) {
+            lostPoint += 40;
+          }
+        }
+      }
+
+      // LEVEL4
+
+      var darkCount = 0;
+
+      for (var col = 0; col < moduleCount; col += 1) {
+        for (var row = 0; row < moduleCount; row += 1) {
+          if (qrcode.isDark(row, col) ) {
+            darkCount += 1;
+          }
+        }
+      }
+
+      var ratio = Math.abs(100 * darkCount / moduleCount / moduleCount - 50) / 5;
+      lostPoint += ratio * 10;
+
+      return lostPoint;
+    };
+
+    return _this;
+  }();
+
+  //---------------------------------------------------------------------
+  // QRMath
+  //---------------------------------------------------------------------
+
+  var QRMath = function() {
+
+    var EXP_TABLE = new Array(256);
+    var LOG_TABLE = new Array(256);
+
+    // initialize tables
+    for (var i = 0; i < 8; i += 1) {
+      EXP_TABLE[i] = 1 << i;
+    }
+    for (var i = 8; i < 256; i += 1) {
+      EXP_TABLE[i] = EXP_TABLE[i - 4]
+        ^ EXP_TABLE[i - 5]
+        ^ EXP_TABLE[i - 6]
+        ^ EXP_TABLE[i - 8];
+    }
+    for (var i = 0; i < 255; i += 1) {
+      LOG_TABLE[EXP_TABLE[i] ] = i;
+    }
+
+    var _this = {};
+
+    _this.glog = function(n) {
+
+      if (n < 1) {
+        throw 'glog(' + n + ')';
+      }
+
+      return LOG_TABLE[n];
+    };
+
+    _this.gexp = function(n) {
+
+      while (n < 0) {
+        n += 255;
+      }
+
+      while (n >= 256) {
+        n -= 255;
+      }
+
+      return EXP_TABLE[n];
+    };
+
+    return _this;
+  }();
+
+  //---------------------------------------------------------------------
+  // qrPolynomial
+  //---------------------------------------------------------------------
+
+  function qrPolynomial(num, shift) {
+
+    if (typeof num.length == 'undefined') {
+      throw num.length + '/' + shift;
+    }
+
+    var _num = function() {
+      var offset = 0;
+      while (offset < num.length && num[offset] == 0) {
+        offset += 1;
+      }
+      var _num = new Array(num.length - offset + shift);
+      for (var i = 0; i < num.length - offset; i += 1) {
+        _num[i] = num[i + offset];
+      }
+      return _num;
+    }();
+
+    var _this = {};
+
+    _this.getAt = function(index) {
+      return _num[index];
+    };
+
+    _this.getLength = function() {
+      return _num.length;
+    };
+
+    _this.multiply = function(e) {
+
+      var num = new Array(_this.getLength() + e.getLength() - 1);
+
+      for (var i = 0; i < _this.getLength(); i += 1) {
+        for (var j = 0; j < e.getLength(); j += 1) {
+          num[i + j] ^= QRMath.gexp(QRMath.glog(_this.getAt(i) ) + QRMath.glog(e.getAt(j) ) );
+        }
+      }
+
+      return qrPolynomial(num, 0);
+    };
+
+    _this.mod = function(e) {
+
+      if (_this.getLength() - e.getLength() < 0) {
+        return _this;
+      }
+
+      var ratio = QRMath.glog(_this.getAt(0) ) - QRMath.glog(e.getAt(0) );
+
+      var num = new Array(_this.getLength() );
+      for (var i = 0; i < _this.getLength(); i += 1) {
+        num[i] = _this.getAt(i);
+      }
+
+      for (var i = 0; i < e.getLength(); i += 1) {
+        num[i] ^= QRMath.gexp(QRMath.glog(e.getAt(i) ) + ratio);
+      }
+
+      // recursive call
+      return qrPolynomial(num, 0).mod(e);
+    };
+
+    return _this;
+  };
+
+  //---------------------------------------------------------------------
+  // QRRSBlock
+  //---------------------------------------------------------------------
+
+  var QRRSBlock = function() {
+
+    var RS_BLOCK_TABLE = [
+
+      // L
+      // M
+      // Q
+      // H
+
+      // 1
+      [1, 26, 19],
+      [1, 26, 16],
+      [1, 26, 13],
+      [1, 26, 9],
+
+      // 2
+      [1, 44, 34],
+      [1, 44, 28],
+      [1, 44, 22],
+      [1, 44, 16],
+
+      // 3
+      [1, 70, 55],
+      [1, 70, 44],
+      [2, 35, 17],
+      [2, 35, 13],
+
+      // 4
+      [1, 100, 80],
+      [2, 50, 32],
+      [2, 50, 24],
+      [4, 25, 9],
+
+      // 5
+      [1, 134, 108],
+      [2, 67, 43],
+      [2, 33, 15, 2, 34, 16],
+      [2, 33, 11, 2, 34, 12],
+
+      // 6
+      [2, 86, 68],
+      [4, 43, 27],
+      [4, 43, 19],
+      [4, 43, 15],
+
+      // 7
+      [2, 98, 78],
+      [4, 49, 31],
+      [2, 32, 14, 4, 33, 15],
+      [4, 39, 13, 1, 40, 14],
+
+      // 8
+      [2, 121, 97],
+      [2, 60, 38, 2, 61, 39],
+      [4, 40, 18, 2, 41, 19],
+      [4, 40, 14, 2, 41, 15],
+
+      // 9
+      [2, 146, 116],
+      [3, 58, 36, 2, 59, 37],
+      [4, 36, 16, 4, 37, 17],
+      [4, 36, 12, 4, 37, 13],
+
+      // 10
+      [2, 86, 68, 2, 87, 69],
+      [4, 69, 43, 1, 70, 44],
+      [6, 43, 19, 2, 44, 20],
+      [6, 43, 15, 2, 44, 16],
+
+      // 11
+      [4, 101, 81],
+      [1, 80, 50, 4, 81, 51],
+      [4, 50, 22, 4, 51, 23],
+      [3, 36, 12, 8, 37, 13],
+
+      // 12
+      [2, 116, 92, 2, 117, 93],
+      [6, 58, 36, 2, 59, 37],
+      [4, 46, 20, 6, 47, 21],
+      [7, 42, 14, 4, 43, 15],
+
+      // 13
+      [4, 133, 107],
+      [8, 59, 37, 1, 60, 38],
+      [8, 44, 20, 4, 45, 21],
+      [12, 33, 11, 4, 34, 12],
+
+      // 14
+      [3, 145, 115, 1, 146, 116],
+      [4, 64, 40, 5, 65, 41],
+      [11, 36, 16, 5, 37, 17],
+      [11, 36, 12, 5, 37, 13],
+
+      // 15
+      [5, 109, 87, 1, 110, 88],
+      [5, 65, 41, 5, 66, 42],
+      [5, 54, 24, 7, 55, 25],
+      [11, 36, 12, 7, 37, 13],
+
+      // 16
+      [5, 122, 98, 1, 123, 99],
+      [7, 73, 45, 3, 74, 46],
+      [15, 43, 19, 2, 44, 20],
+      [3, 45, 15, 13, 46, 16],
+
+      // 17
+      [1, 135, 107, 5, 136, 108],
+      [10, 74, 46, 1, 75, 47],
+      [1, 50, 22, 15, 51, 23],
+      [2, 42, 14, 17, 43, 15],
+
+      // 18
+      [5, 150, 120, 1, 151, 121],
+      [9, 69, 43, 4, 70, 44],
+      [17, 50, 22, 1, 51, 23],
+      [2, 42, 14, 19, 43, 15],
+
+      // 19
+      [3, 141, 113, 4, 142, 114],
+      [3, 70, 44, 11, 71, 45],
+      [17, 47, 21, 4, 48, 22],
+      [9, 39, 13, 16, 40, 14],
+
+      // 20
+      [3, 135, 107, 5, 136, 108],
+      [3, 67, 41, 13, 68, 42],
+      [15, 54, 24, 5, 55, 25],
+      [15, 43, 15, 10, 44, 16],
+
+      // 21
+      [4, 144, 116, 4, 145, 117],
+      [17, 68, 42],
+      [17, 50, 22, 6, 51, 23],
+      [19, 46, 16, 6, 47, 17],
+
+      // 22
+      [2, 139, 111, 7, 140, 112],
+      [17, 74, 46],
+      [7, 54, 24, 16, 55, 25],
+      [34, 37, 13],
+
+      // 23
+      [4, 151, 121, 5, 152, 122],
+      [4, 75, 47, 14, 76, 48],
+      [11, 54, 24, 14, 55, 25],
+      [16, 45, 15, 14, 46, 16],
+
+      // 24
+      [6, 147, 117, 4, 148, 118],
+      [6, 73, 45, 14, 74, 46],
+      [11, 54, 24, 16, 55, 25],
+      [30, 46, 16, 2, 47, 17],
+
+      // 25
+      [8, 132, 106, 4, 133, 107],
+      [8, 75, 47, 13, 76, 48],
+      [7, 54, 24, 22, 55, 25],
+      [22, 45, 15, 13, 46, 16],
+
+      // 26
+      [10, 142, 114, 2, 143, 115],
+      [19, 74, 46, 4, 75, 47],
+      [28, 50, 22, 6, 51, 23],
+      [33, 46, 16, 4, 47, 17],
+
+      // 27
+      [8, 152, 122, 4, 153, 123],
+      [22, 73, 45, 3, 74, 46],
+      [8, 53, 23, 26, 54, 24],
+      [12, 45, 15, 28, 46, 16],
+
+      // 28
+      [3, 147, 117, 10, 148, 118],
+      [3, 73, 45, 23, 74, 46],
+      [4, 54, 24, 31, 55, 25],
+      [11, 45, 15, 31, 46, 16],
+
+      // 29
+      [7, 146, 116, 7, 147, 117],
+      [21, 73, 45, 7, 74, 46],
+      [1, 53, 23, 37, 54, 24],
+      [19, 45, 15, 26, 46, 16],
+
+      // 30
+      [5, 145, 115, 10, 146, 116],
+      [19, 75, 47, 10, 76, 48],
+      [15, 54, 24, 25, 55, 25],
+      [23, 45, 15, 25, 46, 16],
+
+      // 31
+      [13, 145, 115, 3, 146, 116],
+      [2, 74, 46, 29, 75, 47],
+      [42, 54, 24, 1, 55, 25],
+      [23, 45, 15, 28, 46, 16],
+
+      // 32
+      [17, 145, 115],
+      [10, 74, 46, 23, 75, 47],
+      [10, 54, 24, 35, 55, 25],
+      [19, 45, 15, 35, 46, 16],
+
+      // 33
+      [17, 145, 115, 1, 146, 116],
+      [14, 74, 46, 21, 75, 47],
+      [29, 54, 24, 19, 55, 25],
+      [11, 45, 15, 46, 46, 16],
+
+      // 34
+      [13, 145, 115, 6, 146, 116],
+      [14, 74, 46, 23, 75, 47],
+      [44, 54, 24, 7, 55, 25],
+      [59, 46, 16, 1, 47, 17],
+
+      // 35
+      [12, 151, 121, 7, 152, 122],
+      [12, 75, 47, 26, 76, 48],
+      [39, 54, 24, 14, 55, 25],
+      [22, 45, 15, 41, 46, 16],
+
+      // 36
+      [6, 151, 121, 14, 152, 122],
+      [6, 75, 47, 34, 76, 48],
+      [46, 54, 24, 10, 55, 25],
+      [2, 45, 15, 64, 46, 16],
+
+      // 37
+      [17, 152, 122, 4, 153, 123],
+      [29, 74, 46, 14, 75, 47],
+      [49, 54, 24, 10, 55, 25],
+      [24, 45, 15, 46, 46, 16],
+
+      // 38
+      [4, 152, 122, 18, 153, 123],
+      [13, 74, 46, 32, 75, 47],
+      [48, 54, 24, 14, 55, 25],
+      [42, 45, 15, 32, 46, 16],
+
+      // 39
+      [20, 147, 117, 4, 148, 118],
+      [40, 75, 47, 7, 76, 48],
+      [43, 54, 24, 22, 55, 25],
+      [10, 45, 15, 67, 46, 16],
+
+      // 40
+      [19, 148, 118, 6, 149, 119],
+      [18, 75, 47, 31, 76, 48],
+      [34, 54, 24, 34, 55, 25],
+      [20, 45, 15, 61, 46, 16]
+    ];
+
+    var qrRSBlock = function(totalCount, dataCount) {
+      var _this = {};
+      _this.totalCount = totalCount;
+      _this.dataCount = dataCount;
+      return _this;
+    };
+
+    var _this = {};
+
+    var getRsBlockTable = function(typeNumber, errorCorrectionLevel) {
+
+      switch(errorCorrectionLevel) {
+      case QRErrorCorrectionLevel.L :
+        return RS_BLOCK_TABLE[(typeNumber - 1) * 4 + 0];
+      case QRErrorCorrectionLevel.M :
+        return RS_BLOCK_TABLE[(typeNumber - 1) * 4 + 1];
+      case QRErrorCorrectionLevel.Q :
+        return RS_BLOCK_TABLE[(typeNumber - 1) * 4 + 2];
+      case QRErrorCorrectionLevel.H :
+        return RS_BLOCK_TABLE[(typeNumber - 1) * 4 + 3];
+      default :
+        return undefined;
+      }
+    };
+
+    _this.getRSBlocks = function(typeNumber, errorCorrectionLevel) {
+
+      var rsBlock = getRsBlockTable(typeNumber, errorCorrectionLevel);
+
+      if (typeof rsBlock == 'undefined') {
+        throw 'bad rs block @ typeNumber:' + typeNumber +
+            '/errorCorrectionLevel:' + errorCorrectionLevel;
+      }
+
+      var length = rsBlock.length / 3;
+
+      var list = [];
+
+      for (var i = 0; i < length; i += 1) {
+
+        var count = rsBlock[i * 3 + 0];
+        var totalCount = rsBlock[i * 3 + 1];
+        var dataCount = rsBlock[i * 3 + 2];
+
+        for (var j = 0; j < count; j += 1) {
+          list.push(qrRSBlock(totalCount, dataCount) );
+        }
+      }
+
+      return list;
+    };
+
+    return _this;
+  }();
+
+  //---------------------------------------------------------------------
+  // qrBitBuffer
+  //---------------------------------------------------------------------
+
+  var qrBitBuffer = function() {
+
+    var _buffer = [];
+    var _length = 0;
+
+    var _this = {};
+
+    _this.getBuffer = function() {
+      return _buffer;
+    };
+
+    _this.getAt = function(index) {
+      var bufIndex = Math.floor(index / 8);
+      return ( (_buffer[bufIndex] >>> (7 - index % 8) ) & 1) == 1;
+    };
+
+    _this.put = function(num, length) {
+      for (var i = 0; i < length; i += 1) {
+        _this.putBit( ( (num >>> (length - i - 1) ) & 1) == 1);
+      }
+    };
+
+    _this.getLengthInBits = function() {
+      return _length;
+    };
+
+    _this.putBit = function(bit) {
+
+      var bufIndex = Math.floor(_length / 8);
+      if (_buffer.length <= bufIndex) {
+        _buffer.push(0);
+      }
+
+      if (bit) {
+        _buffer[bufIndex] |= (0x80 >>> (_length % 8) );
+      }
+
+      _length += 1;
+    };
+
+    return _this;
+  };
+
+  //---------------------------------------------------------------------
+  // qrNumber
+  //---------------------------------------------------------------------
+
+  var qrNumber = function(data) {
+
+    var _mode = QRMode.MODE_NUMBER;
+    var _data = data;
+
+    var _this = {};
+
+    _this.getMode = function() {
+      return _mode;
+    };
+
+    _this.getLength = function(buffer) {
+      return _data.length;
+    };
+
+    _this.write = function(buffer) {
+
+      var data = _data;
+
+      var i = 0;
+
+      while (i + 2 < data.length) {
+        buffer.put(strToNum(data.substring(i, i + 3) ), 10);
+        i += 3;
+      }
+
+      if (i < data.length) {
+        if (data.length - i == 1) {
+          buffer.put(strToNum(data.substring(i, i + 1) ), 4);
+        } else if (data.length - i == 2) {
+          buffer.put(strToNum(data.substring(i, i + 2) ), 7);
+        }
+      }
+    };
+
+    var strToNum = function(s) {
+      var num = 0;
+      for (var i = 0; i < s.length; i += 1) {
+        num = num * 10 + chatToNum(s.charAt(i) );
+      }
+      return num;
+    };
+
+    var chatToNum = function(c) {
+      if ('0' <= c && c <= '9') {
+        return c.charCodeAt(0) - '0'.charCodeAt(0);
+      }
+      throw 'illegal char :' + c;
+    };
+
+    return _this;
+  };
+
+  //---------------------------------------------------------------------
+  // qrAlphaNum
+  //---------------------------------------------------------------------
+
+  var qrAlphaNum = function(data) {
+
+    var _mode = QRMode.MODE_ALPHA_NUM;
+    var _data = data;
+
+    var _this = {};
+
+    _this.getMode = function() {
+      return _mode;
+    };
+
+    _this.getLength = function(buffer) {
+      return _data.length;
+    };
+
+    _this.write = function(buffer) {
+
+      var s = _data;
+
+      var i = 0;
+
+      while (i + 1 < s.length) {
+        buffer.put(
+          getCode(s.charAt(i) ) * 45 +
+          getCode(s.charAt(i + 1) ), 11);
+        i += 2;
+      }
+
+      if (i < s.length) {
+        buffer.put(getCode(s.charAt(i) ), 6);
+      }
+    };
+
+    var getCode = function(c) {
+
+      if ('0' <= c && c <= '9') {
+        return c.charCodeAt(0) - '0'.charCodeAt(0);
+      } else if ('A' <= c && c <= 'Z') {
+        return c.charCodeAt(0) - 'A'.charCodeAt(0) + 10;
+      } else {
+        switch (c) {
+        case ' ' : return 36;
+        case '$' : return 37;
+        case '%' : return 38;
+        case '*' : return 39;
+        case '+' : return 40;
+        case '-' : return 41;
+        case '.' : return 42;
+        case '/' : return 43;
+        case ':' : return 44;
+        default :
+          throw 'illegal char :' + c;
+        }
+      }
+    };
+
+    return _this;
+  };
+
+  //---------------------------------------------------------------------
+  // qr8BitByte
+  //---------------------------------------------------------------------
+
+  var qr8BitByte = function(data) {
+
+    var _mode = QRMode.MODE_8BIT_BYTE;
+    var _data = data;
+    var _bytes = qrcode.stringToBytes(data);
+
+    var _this = {};
+
+    _this.getMode = function() {
+      return _mode;
+    };
+
+    _this.getLength = function(buffer) {
+      return _bytes.length;
+    };
+
+    _this.write = function(buffer) {
+      for (var i = 0; i < _bytes.length; i += 1) {
+        buffer.put(_bytes[i], 8);
+      }
+    };
+
+    return _this;
+  };
+
+  //---------------------------------------------------------------------
+  // qrKanji
+  //---------------------------------------------------------------------
+
+  var qrKanji = function(data) {
+
+    var _mode = QRMode.MODE_KANJI;
+    var _data = data;
+
+    var stringToBytes = qrcode.stringToBytesFuncs['SJIS'];
+    if (!stringToBytes) {
+      throw 'sjis not supported.';
+    }
+    !function(c, code) {
+      // self test for sjis support.
+      var test = stringToBytes(c);
+      if (test.length != 2 || ( (test[0] << 8) | test[1]) != code) {
+        throw 'sjis not supported.';
+      }
+    }('\u53cb', 0x9746);
+
+    var _bytes = stringToBytes(data);
+
+    var _this = {};
+
+    _this.getMode = function() {
+      return _mode;
+    };
+
+    _this.getLength = function(buffer) {
+      return ~~(_bytes.length / 2);
+    };
+
+    _this.write = function(buffer) {
+
+      var data = _bytes;
+
+      var i = 0;
+
+      while (i + 1 < data.length) {
+
+        var c = ( (0xff & data[i]) << 8) | (0xff & data[i + 1]);
+
+        if (0x8140 <= c && c <= 0x9FFC) {
+          c -= 0x8140;
+        } else if (0xE040 <= c && c <= 0xEBBF) {
+          c -= 0xC140;
+        } else {
+          throw 'illegal char at ' + (i + 1) + '/' + c;
+        }
+
+        c = ( (c >>> 8) & 0xff) * 0xC0 + (c & 0xff);
+
+        buffer.put(c, 13);
+
+        i += 2;
+      }
+
+      if (i < data.length) {
+        throw 'illegal char at ' + (i + 1);
+      }
+    };
+
+    return _this;
+  };
+
+  //=====================================================================
+  // GIF Support etc.
+  //
+
+  //---------------------------------------------------------------------
+  // byteArrayOutputStream
+  //---------------------------------------------------------------------
+
+  var byteArrayOutputStream = function() {
+
+    var _bytes = [];
+
+    var _this = {};
+
+    _this.writeByte = function(b) {
+      _bytes.push(b & 0xff);
+    };
+
+    _this.writeShort = function(i) {
+      _this.writeByte(i);
+      _this.writeByte(i >>> 8);
+    };
+
+    _this.writeBytes = function(b, off, len) {
+      off = off || 0;
+      len = len || b.length;
+      for (var i = 0; i < len; i += 1) {
+        _this.writeByte(b[i + off]);
+      }
+    };
+
+    _this.writeString = function(s) {
+      for (var i = 0; i < s.length; i += 1) {
+        _this.writeByte(s.charCodeAt(i) );
+      }
+    };
+
+    _this.toByteArray = function() {
+      return _bytes;
+    };
+
+    _this.toString = function() {
+      var s = '';
+      s += '[';
+      for (var i = 0; i < _bytes.length; i += 1) {
+        if (i > 0) {
+          s += ',';
+        }
+        s += _bytes[i];
+      }
+      s += ']';
+      return s;
+    };
+
+    return _this;
+  };
+
+  //---------------------------------------------------------------------
+  // base64EncodeOutputStream
+  //---------------------------------------------------------------------
+
+  var base64EncodeOutputStream = function() {
+
+    var _buffer = 0;
+    var _buflen = 0;
+    var _length = 0;
+    var _base64 = '';
+
+    var _this = {};
+
+    var writeEncoded = function(b) {
+      _base64 += String.fromCharCode(encode(b & 0x3f) );
+    };
+
+    var encode = function(n) {
+      if (n < 0) {
+        // error.
+      } else if (n < 26) {
+        return 0x41 + n;
+      } else if (n < 52) {
+        return 0x61 + (n - 26);
+      } else if (n < 62) {
+        return 0x30 + (n - 52);
+      } else if (n == 62) {
+        return 0x2b;
+      } else if (n == 63) {
+        return 0x2f;
+      }
+      throw 'n:' + n;
+    };
+
+    _this.writeByte = function(n) {
+
+      _buffer = (_buffer << 8) | (n & 0xff);
+      _buflen += 8;
+      _length += 1;
+
+      while (_buflen >= 6) {
+        writeEncoded(_buffer >>> (_buflen - 6) );
+        _buflen -= 6;
+      }
+    };
+
+    _this.flush = function() {
+
+      if (_buflen > 0) {
+        writeEncoded(_buffer << (6 - _buflen) );
+        _buffer = 0;
+        _buflen = 0;
+      }
+
+      if (_length % 3 != 0) {
+        // padding
+        var padlen = 3 - _length % 3;
+        for (var i = 0; i < padlen; i += 1) {
+          _base64 += '=';
+        }
+      }
+    };
+
+    _this.toString = function() {
+      return _base64;
+    };
+
+    return _this;
+  };
+
+  //---------------------------------------------------------------------
+  // base64DecodeInputStream
+  //---------------------------------------------------------------------
+
+  var base64DecodeInputStream = function(str) {
+
+    var _str = str;
+    var _pos = 0;
+    var _buffer = 0;
+    var _buflen = 0;
+
+    var _this = {};
+
+    _this.read = function() {
+
+      while (_buflen < 8) {
+
+        if (_pos >= _str.length) {
+          if (_buflen == 0) {
+            return -1;
+          }
+          throw 'unexpected end of file./' + _buflen;
+        }
+
+        var c = _str.charAt(_pos);
+        _pos += 1;
+
+        if (c == '=') {
+          _buflen = 0;
+          return -1;
+        } else if (c.match(/^\s$/) ) {
+          // ignore if whitespace.
+          continue;
+        }
+
+        _buffer = (_buffer << 6) | decode(c.charCodeAt(0) );
+        _buflen += 6;
+      }
+
+      var n = (_buffer >>> (_buflen - 8) ) & 0xff;
+      _buflen -= 8;
+      return n;
+    };
+
+    var decode = function(c) {
+      if (0x41 <= c && c <= 0x5a) {
+        return c - 0x41;
+      } else if (0x61 <= c && c <= 0x7a) {
+        return c - 0x61 + 26;
+      } else if (0x30 <= c && c <= 0x39) {
+        return c - 0x30 + 52;
+      } else if (c == 0x2b) {
+        return 62;
+      } else if (c == 0x2f) {
+        return 63;
+      } else {
+        throw 'c:' + c;
+      }
+    };
+
+    return _this;
+  };
+
+  //---------------------------------------------------------------------
+  // gifImage (B/W)
+  //---------------------------------------------------------------------
+
+  var gifImage = function(width, height) {
+
+    var _width = width;
+    var _height = height;
+    var _data = new Array(width * height);
+
+    var _this = {};
+
+    _this.setPixel = function(x, y, pixel) {
+      _data[y * _width + x] = pixel;
+    };
+
+    _this.write = function(out) {
+
+      //---------------------------------
+      // GIF Signature
+
+      out.writeString('GIF87a');
+
+      //---------------------------------
+      // Screen Descriptor
+
+      out.writeShort(_width);
+      out.writeShort(_height);
+
+      out.writeByte(0x80); // 2bit
+      out.writeByte(0);
+      out.writeByte(0);
+
+      //---------------------------------
+      // Global Color Map
+
+      // black
+      out.writeByte(0x00);
+      out.writeByte(0x00);
+      out.writeByte(0x00);
+
+      // white
+      out.writeByte(0xff);
+      out.writeByte(0xff);
+      out.writeByte(0xff);
+
+      //---------------------------------
+      // Image Descriptor
+
+      out.writeString(',');
+      out.writeShort(0);
+      out.writeShort(0);
+      out.writeShort(_width);
+      out.writeShort(_height);
+      out.writeByte(0);
+
+      //---------------------------------
+      // Local Color Map
+
+      //---------------------------------
+      // Raster Data
+
+      var lzwMinCodeSize = 2;
+      var raster = getLZWRaster(lzwMinCodeSize);
+
+      out.writeByte(lzwMinCodeSize);
+
+      var offset = 0;
+
+      while (raster.length - offset > 255) {
+        out.writeByte(255);
+        out.writeBytes(raster, offset, 255);
+        offset += 255;
+      }
+
+      out.writeByte(raster.length - offset);
+      out.writeBytes(raster, offset, raster.length - offset);
+      out.writeByte(0x00);
+
+      //---------------------------------
+      // GIF Terminator
+      out.writeString(';');
+    };
+
+    var bitOutputStream = function(out) {
+
+      var _out = out;
+      var _bitLength = 0;
+      var _bitBuffer = 0;
+
+      var _this = {};
+
+      _this.write = function(data, length) {
+
+        if ( (data >>> length) != 0) {
+          throw 'length over';
+        }
+
+        while (_bitLength + length >= 8) {
+          _out.writeByte(0xff & ( (data << _bitLength) | _bitBuffer) );
+          length -= (8 - _bitLength);
+          data >>>= (8 - _bitLength);
+          _bitBuffer = 0;
+          _bitLength = 0;
+        }
+
+        _bitBuffer = (data << _bitLength) | _bitBuffer;
+        _bitLength = _bitLength + length;
+      };
+
+      _this.flush = function() {
+        if (_bitLength > 0) {
+          _out.writeByte(_bitBuffer);
+        }
+      };
+
+      return _this;
+    };
+
+    var getLZWRaster = function(lzwMinCodeSize) {
+
+      var clearCode = 1 << lzwMinCodeSize;
+      var endCode = (1 << lzwMinCodeSize) + 1;
+      var bitLength = lzwMinCodeSize + 1;
+
+      // Setup LZWTable
+      var table = lzwTable();
+
+      for (var i = 0; i < clearCode; i += 1) {
+        table.add(String.fromCharCode(i) );
+      }
+      table.add(String.fromCharCode(clearCode) );
+      table.add(String.fromCharCode(endCode) );
+
+      var byteOut = byteArrayOutputStream();
+      var bitOut = bitOutputStream(byteOut);
+
+      // clear code
+      bitOut.write(clearCode, bitLength);
+
+      var dataIndex = 0;
+
+      var s = String.fromCharCode(_data[dataIndex]);
+      dataIndex += 1;
+
+      while (dataIndex < _data.length) {
+
+        var c = String.fromCharCode(_data[dataIndex]);
+        dataIndex += 1;
+
+        if (table.contains(s + c) ) {
+
+          s = s + c;
+
+        } else {
+
+          bitOut.write(table.indexOf(s), bitLength);
+
+          if (table.size() < 0xfff) {
+
+            if (table.size() == (1 << bitLength) ) {
+              bitLength += 1;
+            }
+
+            table.add(s + c);
+          }
+
+          s = c;
+        }
+      }
+
+      bitOut.write(table.indexOf(s), bitLength);
+
+      // end code
+      bitOut.write(endCode, bitLength);
+
+      bitOut.flush();
+
+      return byteOut.toByteArray();
+    };
+
+    var lzwTable = function() {
+
+      var _map = {};
+      var _size = 0;
+
+      var _this = {};
+
+      _this.add = function(key) {
+        if (_this.contains(key) ) {
+          throw 'dup key:' + key;
+        }
+        _map[key] = _size;
+        _size += 1;
+      };
+
+      _this.size = function() {
+        return _size;
+      };
+
+      _this.indexOf = function(key) {
+        return _map[key];
+      };
+
+      _this.contains = function(key) {
+        return typeof _map[key] != 'undefined';
+      };
+
+      return _this;
+    };
+
+    return _this;
+  };
+
+  var createDataURL = function(width, height, getPixel) {
+    var gif = gifImage(width, height);
+    for (var y = 0; y < height; y += 1) {
+      for (var x = 0; x < width; x += 1) {
+        gif.setPixel(x, y, getPixel(x, y) );
+      }
+    }
+
+    var b = byteArrayOutputStream();
+    gif.write(b);
+
+    var base64 = base64EncodeOutputStream();
+    var bytes = b.toByteArray();
+    for (var i = 0; i < bytes.length; i += 1) {
+      base64.writeByte(bytes[i]);
+    }
+    base64.flush();
+
+    return 'data:image/gif;base64,' + base64;
+  };
+
+  //---------------------------------------------------------------------
+  // returns qrcode function.
+
+  return qrcode;
+}();
+
+// multibyte support
+!function() {
+
+  qrcode.stringToBytesFuncs['UTF-8'] = function(s) {
+    // http://stackoverflow.com/questions/18729405/how-to-convert-utf8-string-to-byte-array
+    function toUTF8Array(str) {
+      var utf8 = [];
+      for (var i=0; i < str.length; i++) {
+        var charcode = str.charCodeAt(i);
+        if (charcode < 0x80) utf8.push(charcode);
+        else if (charcode < 0x800) {
+          utf8.push(0xc0 | (charcode >> 6),
+              0x80 | (charcode & 0x3f));
+        }
+        else if (charcode < 0xd800 || charcode >= 0xe000) {
+          utf8.push(0xe0 | (charcode >> 12),
+              0x80 | ((charcode>>6) & 0x3f),
+              0x80 | (charcode & 0x3f));
+        }
+        // surrogate pair
+        else {
+          i++;
+          // UTF-16 encodes 0x10000-0x10FFFF by
+          // subtracting 0x10000 and splitting the
+          // 20 bits of 0x0-0xFFFFF into two halves
+          charcode = 0x10000 + (((charcode & 0x3ff)<<10)
+            | (str.charCodeAt(i) & 0x3ff));
+          utf8.push(0xf0 | (charcode >>18),
+              0x80 | ((charcode>>12) & 0x3f),
+              0x80 | ((charcode>>6) & 0x3f),
+              0x80 | (charcode & 0x3f));
+        }
+      }
+      return utf8;
+    }
+    return toUTF8Array(s);
+  };
+
+}();
+
+(function (factory) {
+  if (typeof define === 'function' && define.amd) {
+      define([], factory);
+  } else if (typeof exports === 'object') {
+      module.exports = factory();
+  }
+}(function () {
+    return qrcode;
+}));
+</script>
+<script>
+/* ============================================================
+   GAME ENGINE: rules, bots and turn flow. Runs on the host's device only.
+   A seat number is also its color and corner: 0 Blue, 1 Yellow, 2 Red,
+   3 Green, which is clockwise around the board.
+   Board: 400 characters. '.' empty, 'x' crater, '0'-'3' a player's block.
+   ============================================================ */
+const N = 20;
+const COLORS = [
+  { label: 'Blue',   hex: '#3b82f6', dark: '#1d4ed8', mascot: 'Bloop',  corner: [0, 0] },
+  { label: 'Yellow', hex: '#facc15', dark: '#ca8a04', mascot: 'Sunny',  corner: [0, 19] },
+  { label: 'Red',    hex: '#ef4444', dark: '#b91c1c', mascot: 'Blaze',  corner: [19, 19] },
+  { label: 'Green',  hex: '#22c55e', dark: '#15803d', mascot: 'Sprout', corner: [19, 0] }
+];
+const PIECES = {
+  '1': [[0,0]], '2': [[0,0],[1,0]],
+  I3: [[0,0],[1,0],[2,0]], V3: [[0,0],[1,0],[0,1]],
+  I4: [[0,0],[1,0],[2,0],[3,0]], O4: [[0,0],[1,0],[0,1],[1,1]], T4: [[0,0],[1,0],[2,0],[1,1]],
+  L4: [[0,0],[0,1],[0,2],[1,2]], Z4: [[0,0],[1,0],[1,1],[2,1]],
+  F5: [[1,0],[2,0],[0,1],[1,1],[1,2]], I5: [[0,0],[1,0],[2,0],[3,0],[4,0]],
+  L5: [[0,0],[0,1],[0,2],[0,3],[1,3]], N5: [[0,1],[1,1],[1,0],[2,0],[3,0]],
+  P5: [[0,0],[1,0],[0,1],[1,1],[0,2]], T5: [[0,0],[1,0],[2,0],[1,1],[1,2]],
+  U5: [[0,0],[2,0],[0,1],[1,1],[2,1]], V5: [[0,0],[0,1],[0,2],[1,2],[2,2]],
+  W5: [[0,0],[0,1],[1,1],[1,2],[2,2]], X5: [[1,0],[0,1],[1,1],[2,1],[1,2]],
+  Y5: [[0,1],[1,0],[1,1],[1,2],[1,3]], Z5: [[0,0],[1,0],[1,1],[1,2],[2,2]]
+};
+const PIECE_IDS = Object.keys(PIECES);
+const EMOTES = ['🎉 Yay!', '😂 Haha!', '😲 Whoa!', '😤 Grr!', '😎 Cool!', '💥 Oof!'];
+const BOT_NAMES = COLORS.map(c => c.mascot + ' Bot');
+const ORTHO = [[-1,0],[1,0],[0,-1],[0,1]], DIAG = [[-1,-1],[-1,1],[1,-1],[1,1]];
+
+const rnd = n => Math.floor(Math.random() * n);
+const inB = (r, c) => r >= 0 && r < N && c >= 0 && c < N;
+function normalize(cells) {
+  const mr = Math.min(...cells.map(x => x[0])), mc = Math.min(...cells.map(x => x[1]));
+  return cells.map(([r, c]) => [r - mr, c - mc]).sort((a, b) => a[0] - b[0] || a[1] - b[1]);
+}
+const rotateShape = s => normalize(s.map(([r, c]) => [c, -r]));
+const flipShape = s => normalize(s.map(([r, c]) => [r, -c]));
+const shapeKey = s => normalize(s).join(';');
+const squares = ids => ids.reduce((n, id) => n + PIECES[id].length, 0);
+
+const ORIENTS = {};
+for (const id of PIECE_IDS) {
+  const seen = new Map();
+  let s = normalize(PIECES[id]);
+  for (let f = 0; f < 2; f++) { for (let i = 0; i < 4; i++) { seen.set(shapeKey(s), s); s = rotateShape(s); } s = flipShape(s); }
+  ORIENTS[id] = [...seen.values()];
+}
+
+const isBlock = ch => ch >= '0' && ch <= '3';
+const at = (b, r, c) => b[r * N + c];
+const onBoard = (b, seat) => b.includes(String(seat));
+
+function checkMove(b, seat, cells) {
+  const me = String(seat), col = COLORS[seat];
+  if (!cells.length) return { ok: false, why: 'Pick a piece first.' };
+  for (const [r, c] of cells) {
+    if (!inB(r, c)) return { ok: false, why: 'Off the board.' };
+    if (isBlock(at(b, r, c))) return { ok: false, why: 'Overlaps another block.' };
+  }
+  if (!onBoard(b, seat)) {
+    const [cr, cc] = col.corner;
+    // If someone else has built over your corner, you may start anywhere.
+    if (isBlock(at(b, cr, cc)) || cells.some(([r, c]) => r === cr && c === cc)) return { ok: true, why: 'Good start! Tap Place.' };
+    return { ok: false, why: `First piece must cover your ${col.label} corner dot.` };
+  }
+  let diag = false;
+  for (const [r, c] of cells) {
+    for (const [dr, dc] of ORTHO) if (inB(r+dr, c+dc) && at(b, r+dr, c+dc) === me) return { ok: false, why: "Can't touch your own color edge to edge." };
+    for (const [dr, dc] of DIAG) if (inB(r+dr, c+dc) && at(b, r+dr, c+dc) === me) diag = true;
+  }
+  return diag ? { ok: true, why: 'Legal move! Tap Place.' } : { ok: false, why: 'Must touch your own color at a corner.' };
+}
+
+/* Cells where a new piece could connect to this color. */
+function anchorsFor(b, seat) {
+  const me = String(seat), out = [];
+  if (!onBoard(b, seat)) {
+    const [r, c] = COLORS[seat].corner;
+    if (!isBlock(at(b, r, c))) return [[r, c]];
+    for (let i = 0; i < 400; i++) if (!isBlock(b[i])) out.push([Math.floor(i / N), i % N]);
+    return out;
+  }
+  for (let r = 0; r < N; r++) for (let c = 0; c < N; c++) {
+    if (isBlock(at(b, r, c))) continue;
+    if (ORTHO.some(([y, x]) => inB(r+y, c+x) && at(b, r+y, c+x) === me)) continue;
+    if (DIAG.some(([y, x]) => inB(r+y, c+x) && at(b, r+y, c+x) === me)) out.push([r, c]);
+  }
+  return out;
+}
+/* Calls fn(cells) for each legal placement; stops when fn returns true. */
+function eachMove(b, seat, id, anchors, fn) {
+  const done = new Set();
+  for (const [ar, ac] of anchors) for (let o = 0; o < ORIENTS[id].length; o++) {
+    const s = ORIENTS[id][o];
+    for (const [pr, pc] of s) {
+      const r0 = ar - pr, c0 = ac - pc, k = o * 10000 + (r0 + 5) * 100 + c0 + 5;
+      if (done.has(k)) continue;
+      done.add(k);
+      const cells = s.map(([r, c]) => [r + r0, c + c0]);
+      if (checkMove(b, seat, cells).ok && fn(cells)) return true;
+    }
+  }
+  return false;
+}
+function playable(b, seat, ids) {
+  const a = anchorsFor(b, seat);
+  return ids.filter(id => eachMove(b, seat, id, a, () => true));
+}
+function canMove(b, seat, ids) {
+  const a = anchorsFor(b, seat);
+  return ids.some(id => eachMove(b, seat, id, a, () => true));
+}
+function bestMove(b, seat, ids, tough = true) {
+  const a = anchorsFor(b, seat), all = [];
+  for (const id of ids) eachMove(b, seat, id, a, cells => { all.push({ id, cells, q: cells.length * 10 + Math.random() * (tough ? 6 : 45) - (id === '1' && ids.length > 1 ? 15 : 0) }); });
+  if (!all.length) return null;
+  all.sort((x, y) => y.q - x.q);
+  if (!tough) return all[0];
+  const early = ids.length > 13;
+  const foes = new Set([0, 1, 2, 3].filter(s => s !== seat).flatMap(s => anchorsFor(b, s).length < 100 ? anchorsFor(b, s).map(String) : []));
+  const top = all.slice(0, 90);
+  for (const m of top) {
+    const nb = b.slice();
+    m.cells.forEach(([r, c]) => { nb[r * N + c] = String(seat); });
+    m.q += anchorsFor(nb, seat).length * 2 + m.cells.filter(x => foes.has(String(x))).length * 3;
+    if (early) m.q -= Math.min(...m.cells.map(([r, c]) => Math.abs(r - 9.5) + Math.abs(c - 9.5))) * 1.5;
+  }
+  return top.sort((x, y) => y.q - x.q)[0];
+}
+function scoreOf(seat) {
+  const left = squares(seat.left);
+  return left ? -left : (seat.last === '1' ? 20 : 15);
+}
+
+/* ---------- Host: owns the real game state ---------- */
+const openSeat = () => ({ kind: 'open', pid: null, name: '', left: [], bombs: 0, out: false, stuck: false, last: null, roll: 0, wins: 0 });
+
+class Host {
+  constructor(code, hostPid, saved) {
+    this.S = saved || {
+      v: 1, code, host: hostPid, phase: 'lobby', seats: [0, 1, 2, 3].map(openSeat), board: Array(400).fill('.'),
+      hidden: [], turn: 0, tn: 0, aim: false, busy: false, due: null, ends: 0, opts: { bots: true, tough: false, timer: 0 },
+      ev: [], evn: 0, sec: {}, names: {}, ack: []
+    };
+    this.seen = {};
+    this.lastEmote = {};
+    this.lastTick = Date.now();
+    this.onChange = () => {};
+  }
+  now() { return Date.now(); }
+  ev(k, o = {}) { this.S.ev.push({ n: ++this.S.evn, k, ...o }); this.S.ev = this.S.ev.slice(-8); }
+  changed() { this.S.v++; this.onChange(); }
+  seatOf(pid) { return this.S.seats.findIndex(s => s.pid === pid); }
+  online(pid) { return pid === this.S.host || this.now() - (this.seen[pid] || 0) < 14000; }
+
+  /* What everyone is allowed to see: no hidden bomb spots, no secrets. */
+  view() {
+    const S = this.S;
+    return {
+      v: S.v, code: S.code, host: S.host, phase: S.phase, board: S.board.join(''), turn: S.turn, tn: S.tn, aim: S.aim, busy: S.busy,
+      opts: S.opts, ev: S.ev, ack: S.ack, tl: S.ends ? Math.max(0, S.ends - this.now()) : 0, buried: S.hidden.length,
+      seats: S.seats.map(s => ({ ...s, on: s.kind === 'human' ? this.online(s.pid) : true })),
+      watch: Object.keys(S.names).filter(p => this.seatOf(p) < 0 && this.online(p)).length
+    };
+  }
+
+  /* Every action from any phone, the host's included, comes through here. */
+  act(pid, sec, a) {
+    const S = this.S;
+    if (typeof pid !== 'string' || pid.length > 24 || !a || typeof a.t !== 'string') return;
+    if (S.sec[pid] ? S.sec[pid] !== sec : a.t !== 'join') return;
+    const wasOn = this.online(pid);
+    this.seen[pid] = this.now();
+    if (a.t === 'ping') { if (!wasOn) this.changed(); return; }
+    if (a.i) { if (S.ack.includes(a.i)) return this.onChange(); S.ack = [...S.ack, a.i].slice(-16); }
+    const isHost = pid === S.host, me = this.seatOf(pid), seat = S.seats[me];
+    const myTurn = S.phase === 'play' && me === S.turn && !S.busy && (a.tn === undefined || a.tn === S.tn);
+    const n = Number.isInteger(a.n) && a.n >= 0 && a.n < 4 ? a.n : -1;
+
+    switch (a.t) {
+      case 'join': {
+        if (!S.sec[pid] && Object.keys(S.sec).length >= 40) return;
+        S.sec[pid] = sec;
+        S.names[pid] = String(a.name || 'Player').trim().slice(0, 14) || 'Player';
+        if (me >= 0) { seat.name = S.names[pid]; if (seat.kind === 'bot') { seat.kind = 'human'; if (S.turn === me && S.due && S.due.what === 'bot') this.startTurn(); } }
+        else if (S.phase === 'lobby' && !a.watch) { const o = S.seats.findIndex(s => s.kind === 'open'); if (o >= 0) this.sit(o, pid); }
+        break;
+      }
+      case 'sit':
+        if (S.phase !== 'lobby' || n < 0) return;
+        if (S.seats[n].kind !== 'open') return;
+        if (me >= 0) { S.seats[n] = S.seats[me]; S.seats[me] = openSeat(); } else this.sit(n, pid);
+        break;
+      case 'stand': if (S.phase === 'lobby' && me >= 0) S.seats[me] = openSeat(); break;
+      case 'leave':
+        if (isHost) return;
+        if (me >= 0) { if (S.phase === 'lobby' || S.phase === 'over') S.seats[me] = openSeat(); else this.toBot(me); }
+        delete S.names[pid]; delete S.sec[pid]; this.seen[pid] = 0;
+        break;
+      case 'emote':
+        if (me < 0 || !EMOTES[a.m] || this.now() - (this.lastEmote[pid] || 0) < 700) return;
+        this.lastEmote[pid] = this.now();
+        this.ev('emote', { s: me, m: a.m });
+        break;
+      case 'roll': if (S.phase === 'roll' && me >= 0 && seat.roll === 0) this.roll(me); else return; break;
+      case 'place': if (!myTurn || S.aim || !this.place(a.p, a.cells)) return this.changed(); break;
+      case 'pass': if (!myTurn || S.aim) return; seat.out = true; this.ev('pass', { s: me }); this.advance(); break;
+      case 'blast': if (!myTurn || S.aim || seat.bombs < 1) return; this.blast(1 + rnd(18), 1 + rnd(18)); break;
+      case 'doubles': {
+        if (!myTurn || S.aim || seat.bombs < 1) return;
+        const x = 1 + rnd(6), y = 1 + rnd(6);
+        this.ev('dice', { s: me, x, y });
+        S.busy = true; S.ends = 0;
+        S.due = { at: this.now() + 2300, what: x === y ? 'aim' : 'next' };
+        break;
+      }
+      case 'fire': if (!myTurn || !S.aim || !inB(a.r, a.c) || !Number.isInteger(a.r) || !Number.isInteger(a.c)) return; this.blast(a.r, a.c); break;
+
+      /* Host-only controls */
+      case 'opts': if (!isHost || S.phase !== 'lobby') return; S.opts = { bots: !!a.bots, tough: !!a.tough, timer: [0, 30, 60, 90].includes(a.timer) ? a.timer : 0 }; break;
+      case 'kick': if (!isHost || n < 0 || S.seats[n].pid === S.host || S.phase !== 'lobby') return; S.seats[n] = openSeat(); break;
+      case 'bot': if (!isHost || n < 0 || S.phase === 'lobby' || S.seats[n].kind !== 'human') return; this.toBot(n); break;
+      case 'start': if (!isHost || S.phase !== 'lobby' || !this.start()) return; break;
+      case 'rollall': if (!isHost || S.phase !== 'roll') return; S.seats.forEach((s, i) => { if (s.kind === 'human' && s.roll === 0) this.roll(i); }); break;
+      case 'lobby':
+        if (!isHost) return;
+        S.phase = 'lobby'; S.due = null; S.ends = 0; S.aim = S.busy = false;
+        S.seats = S.seats.map(s => s.pid ? { ...s, kind: 'human' } : openSeat());
+        break;
+      case 'sync': break;
+      default: return;
+    }
+    this.changed();
+  }
+  sit(i, pid) { this.S.seats[i] = { ...openSeat(), kind: 'human', pid, name: this.S.names[pid] }; }
+  toBot(i) {
+    this.S.seats[i].kind = 'bot';
+    if (this.S.phase === 'play' && this.S.turn === i && !this.S.busy) this.startTurn();
+  }
+  playersIn() { return this.S.seats.map((s, i) => i).filter(i => this.S.seats[i].kind === 'human' || this.S.seats[i].kind === 'bot'); }
+
+  start() {
+    const S = this.S;
+    if (S.opts.bots) S.seats.forEach((s, i) => { if (s.kind === 'open') S.seats[i] = { ...openSeat(), kind: 'bot', name: BOT_NAMES[i] }; });
+    if (this.playersIn().length < 2) return false;
+    S.seats.forEach(s => Object.assign(s, { left: PIECE_IDS.slice(), bombs: 0, out: false, stuck: false, last: null, roll: 0 }));
+    S.board = Array(400).fill('.');
+    S.hidden = [];
+    while (S.hidden.length < 3) { const k = (3 + rnd(14)) * N + 3 + rnd(14); if (!S.hidden.includes(k)) S.hidden.push(k); }
+    S.phase = 'roll'; S.aim = S.busy = false; S.ends = 0;
+    S.due = { at: this.now() + 900, what: 'botroll' };
+    return true;
+  }
+  /* roll: 0 = still to roll, 1-6 = rolled, -1 = out of a tie-break */
+  roll(i) {
+    const S = this.S, inn = this.playersIn();
+    S.seats[i].roll = 1 + rnd(6);
+    if (inn.some(k => S.seats[k].roll === 0)) return;
+    const top = Math.max(...inn.map(k => S.seats[k].roll)), lead = inn.filter(k => S.seats[k].roll === top);
+    if (lead.length > 1) S.due = { at: this.now() + 2200, what: 'tie' };
+    else { S.turn = lead[0]; S.due = { at: this.now() + 3000, what: 'begin' }; }
+  }
+
+  place(id, cells) {
+    const S = this.S, seat = S.seats[S.turn];
+    if (!seat.left.includes(id) || !Array.isArray(cells) || cells.length !== PIECES[id].length) return false;
+    if (!cells.every(x => Array.isArray(x) && Number.isInteger(x[0]) && Number.isInteger(x[1]))) return false;
+    if (!ORIENTS[id].some(o => shapeKey(o) === shapeKey(cells)) || !checkMove(S.board, S.turn, cells).ok) return false;
+    let found = 0;
+    for (const [r, c] of cells) {
+      const k = r * N + c;
+      S.board[k] = String(S.turn);
+      if (S.hidden.includes(k)) { S.hidden = S.hidden.filter(x => x !== k); found++; }
+    }
+    seat.left = seat.left.filter(x => x !== id);
+    seat.last = id;
+    seat.bombs += found;
+    this.ev('place', { s: S.turn, cells });
+    if (found) this.ev('found', { s: S.turn });
+    if (!seat.left.length) { seat.out = true; this.ev('done', { s: S.turn }); }
+    this.advance();
+    return true;
+  }
+  blast(r, c) {
+    const S = this.S;
+    let hit = 0;
+    S.seats[S.turn].bombs--;
+    for (let y = r - 1; y <= r + 1; y++) for (let x = c - 1; x <= c + 1; x++) if (inB(y, x)) { if (isBlock(S.board[y * N + x])) hit++; S.board[y * N + x] = 'x'; }
+    this.ev('blast', { s: S.turn, r, c, hit });
+    this.advance();
+  }
+  advance() {
+    const S = this.S;
+    S.aim = false; S.busy = false; S.due = null; S.ends = 0;
+    const inn = this.playersIn();
+    // Blocked players are skipped, not removed: a bomb may open space for them again.
+    for (const i of inn) { const s = S.seats[i]; s.stuck = !s.out && !canMove(S.board, i, s.left); }
+    const able = i => !S.seats[i].out && (!S.seats[i].stuck || S.seats[i].bombs > 0);
+    if (!inn.some(able)) {
+      S.phase = 'over';
+      const best = Math.max(...inn.map(i => scoreOf(S.seats[i])));
+      inn.forEach(i => { if (scoreOf(S.seats[i]) === best) S.seats[i].wins++; });
+      this.ev('over');
+      return;
+    }
+    do { S.turn = (S.turn + 1) % 4; } while (!inn.includes(S.turn) || !able(S.turn));
+    this.startTurn();
+  }
+  startTurn() {
+    const S = this.S, bot = S.seats[S.turn].kind === 'bot';
+    S.tn++;
+    S.due = bot ? { at: this.now() + 1100, what: 'bot' } : null;
+    S.ends = !bot && S.opts.timer ? this.now() + S.opts.timer * 1000 : 0;
+  }
+  botTurn() {
+    const S = this.S, s = S.seats[S.turn];
+    if (S.aim) return this.blast(1 + rnd(18), 1 + rnd(18));
+    const m = bestMove(S.board, S.turn, s.left, S.opts.tough);
+    if (m) this.place(m.id, m.cells);
+    else if (s.bombs > 0) this.blast(1 + rnd(18), 1 + rnd(18));
+    else this.advance();
+  }
+  tick() {
+    const S = this.S, now = this.now(), gap = now - this.lastTick;
+    this.lastTick = now;
+    if (gap > 5000 && S.ends) S.ends += gap; // host's phone was asleep: don't charge the player for it
+    if (S.due && now >= S.due.at) {
+      const w = S.due.what;
+      S.due = null;
+      if (w === 'bot') this.botTurn();
+      else if (w === 'next') this.advance();
+      else if (w === 'aim') { S.busy = false; S.aim = true; this.startTurn(); }
+      else if (w === 'botroll') S.seats.forEach((s, i) => { if (s.kind === 'bot' && s.roll === 0) this.roll(i); });
+      else if (w === 'tie') {
+        const top = Math.max(...S.seats.map(s => s.roll));
+        S.seats.forEach(s => { s.roll = s.roll === top ? 0 : -1; });
+        S.due = { at: now + 900, what: 'botroll' };
+      } else if (w === 'begin') { S.phase = 'play'; this.startTurn(); }
+      this.changed();
+    } else if (S.phase === 'play' && S.ends && now > S.ends) {
+      this.ev('timeout', { s: S.turn });
+      this.advance();
+      this.changed();
+    }
+    const on = S.seats.map(s => s.kind === 'human' && this.online(s.pid)).join();
+    if (on !== this.lastOn) { this.lastOn = on; this.changed(); }
+  }
+}
+
+/* ============================================================
+   NETWORK: phones talk through free public MQTT relays over secure
+   WebSockets, so no server of your own is needed. Messages go to every
+   relay listed, so the game keeps running if one of them is down.
+   ============================================================ */
+const RELAYS = window.BLAST_RELAYS || ['wss://broker.emqx.io:8084/mqtt', 'wss://broker.hivemq.com:8884/mqtt'];
+const uid = (n = 10) => Array.from(crypto.getRandomValues(new Uint8Array(n)), b => 'abcdefghijkmnpqrstuvwxyz23456789'[b % 32]).join('');
+
+class Relay { // a minimal MQTT 3.1.1 client: subscribe, publish, reconnect
+  constructor(url, topics, onMsg, onState) { Object.assign(this, { url, topics, onMsg, onState, ok: false, tries: 0, dead: false }); this.open(); }
+  static str(s) { const b = new TextEncoder().encode(s); return [b.length >> 8, b.length & 255, ...b]; }
+  static packet(type, body) { const h = [type]; let n = body.length; do { let d = n % 128; n = Math.floor(n / 128); if (n) d |= 128; h.push(d); } while (n); const o = new Uint8Array(h.length + body.length); o.set(h); o.set(body, h.length); return o; }
+  open() {
+    if (this.dead) return;
+    clearTimeout(this.rt);
+    let ws;
+    try { ws = this.ws = new WebSocket(this.url, 'mqtt'); } catch (e) { return this.retry(); }
+    ws.binaryType = 'arraybuffer';
+    this.buf = new Uint8Array(0);
+    this.last = Date.now();
+    ws.onopen = () => ws.send(Relay.packet(0x10, [...Relay.str('MQTT'), 4, 2, 0, 45, ...Relay.str('blast' + uid(14))]));
+    ws.onmessage = e => { if (ws === this.ws) { this.last = Date.now(); this.feed(new Uint8Array(e.data)); } };
+    ws.onclose = () => { if (ws === this.ws) this.retry(); };
+    clearInterval(this.kt);
+    this.kt = setInterval(() => { if (this.ok) ws.send(new Uint8Array([0xC0, 0])); this.check(); }, 15000);
+  }
+  check() { if (Date.now() - this.last > 34000) this.reset(); }
+  reset() { const w = this.ws; this.ws = null; try { w && w.close(); } catch (e) {} this.retry(true); }
+  retry(fast) {
+    this.ok = false; this.onState();
+    clearInterval(this.kt); clearTimeout(this.rt);
+    if (!this.dead) this.rt = setTimeout(() => this.open(), fast ? 50 : Math.min(8000, 600 * 2 ** this.tries++));
+  }
+  feed(d) {
+    const b = new Uint8Array(this.buf.length + d.length); b.set(this.buf); b.set(d, this.buf.length); this.buf = b;
+    for (;;) {
+      let i = 1, len = 0, m = 1, x;
+      do { if (i >= this.buf.length) return; x = this.buf[i++]; len += (x & 127) * m; m *= 128; } while (x & 128);
+      if (this.buf.length < i + len) return;
+      const type = this.buf[0] >> 4, p = this.buf.slice(i, i + len);
+      this.buf = this.buf.slice(i + len);
+      if (type === 2) {
+        if (p[1]) { this.ws.close(); return; }
+        this.ws.send(Relay.packet(0x82, [0, 1, ...this.topics.flatMap(t => [...Relay.str(t), 0])]));
+      } else if (type === 9) { this.ok = true; this.tries = 0; this.onState(); }
+      else if (type === 3) { const tl = (p[0] << 8) | p[1]; const dec = new TextDecoder(); this.onMsg(dec.decode(p.slice(2, 2 + tl)), dec.decode(p.slice(2 + tl))); }
+    }
+  }
+  send(topic, text) { if (this.ok && this.ws.readyState === 1) this.ws.send(Relay.packet(0x30, [...Relay.str(topic), ...new TextEncoder().encode(text)])); }
+  close() { this.dead = true; clearInterval(this.kt); clearTimeout(this.rt); try { this.ws && this.ws.close(); } catch (e) {} }
+}
+
+class Net { // one room on every relay; drops the duplicate copies
+  constructor(code, isHost, onMsg, onState) {
+    this.base = 'blokus-blast/v2/' + code + '/';
+    this.ids = [];
+    const got = (topic, text) => {
+      let m; try { m = JSON.parse(text); } catch (e) { return; }
+      if (!m || typeof m.id !== 'string' || this.ids.includes(m.id)) return;
+      this.ids.push(m.id); if (this.ids.length > 200) this.ids.splice(0, 100);
+      onMsg(m);
+    };
+    this.relays = RELAYS.map(u => new Relay(u, [this.base + (isHost ? 'up' : 'down')], got, () => onState(this.ok)));
+    this.isHost = isHost;
+  }
+  get ok() { return (this.relays || []).some(r => r.ok); }
+  send(m) { const t = JSON.stringify({ ...m, id: uid(8) }); this.relays.forEach(r => r.send(this.base + (this.isHost ? 'down' : 'up'), t)); }
+  wake() { this.relays.forEach(r => { if (!r.ok || !r.ws || r.ws.readyState !== 1 || Date.now() - r.last > 20000) { r.tries = 0; r.reset(); } }); }
+  close() { this.relays.forEach(r => r.close()); }
+}
+
+/* ============================================================
+   INTERFACE: the same page for every phone. It draws the state the host
+   sends and sends taps back. The host's own phone uses it the same way.
+   ============================================================ */
+const $ = id => document.getElementById(id);
+const esc = s => String(s).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+const store = (area, k, v) => { try { const a = window[area]; if (v === undefined) return JSON.parse(a.getItem(k)); v === null ? a.removeItem(k) : a.setItem(k, JSON.stringify(v)); } catch (e) { return null; } };
+const LS = (k, v) => store('localStorage', 'blast-' + k, v), SS = (k, v) => store('sessionStorage', 'blast-' + k, v);
+
+/* ---------- Sound and effects ---------- */
+let soundOn = LS('mute') !== true, audio;
+function tone(f, d = .08, type = 'sine', v = .12, wait = 0) {
+  if (!soundOn) return;
+  try {
+    audio = audio || new (window.AudioContext || window.webkitAudioContext)();
+    if (audio.state === 'suspended') audio.resume();
+    const o = audio.createOscillator(), g = audio.createGain(), t = audio.currentTime + wait;
+    o.type = type; o.frequency.setValueAtTime(f, t); g.gain.setValueAtTime(v, t); g.gain.exponentialRampToValueAtTime(.001, t + d);
+    o.connect(g); g.connect(audio.destination); o.start(t); o.stop(t + d);
+  } catch (e) {}
+}
+const sfx = {
+  tap: () => tone(520, .05, 'triangle', .1), rotate: () => tone(660, .06), flip: () => tone(440, .07, 'square', .06),
+  place: () => { tone(360, .07, 'triangle', .14); tone(540, .09, 'triangle', .12, .055); },
+  bad: () => tone(160, .15, 'sawtooth', .1),
+  good: () => { tone(523, .08); tone(659, .08, 'sine', .12, .08); tone(784, .14, 'sine', .12, .16); },
+  turn: () => { tone(587, .1, 'triangle', .16); tone(880, .18, 'triangle', .16, .11); },
+  boom: () => { tone(95, .35, 'sawtooth', .22); tone(55, .4, 'square', .18); },
+  emote: () => { tone(600, .06); tone(820, .09, 'sine', .12, .065); }
+};
+const buzz = p => { try { navigator.vibrate && navigator.vibrate(p); } catch (e) {} };
+const fx = $('fx'), fc = fx.getContext('2d');
+let parts = [], fxOn = false;
+function burst(x, y, cols, n = 30) {
+  if (matchMedia('(prefers-reduced-motion:reduce)').matches) return;
+  fx.width = innerWidth; fx.height = innerHeight;
+  for (let i = 0; i < n; i++) { const a = Math.random() * 6.28, s = 2 + Math.random() * 6; parts.push({ x, y, vx: Math.cos(a) * s, vy: Math.sin(a) * s - 1.5, z: 4 + Math.random() * 5, c: cols[rnd(cols.length)], l: 1 }); }
+  if (!fxOn) { fxOn = true; requestAnimationFrame(fxTick); }
+}
+function fxTick() {
+  fc.clearRect(0, 0, fx.width, fx.height);
+  parts = parts.filter(p => p.l > .03);
+  for (const p of parts) { p.x += p.vx; p.y += p.vy; p.vy += .18; p.l *= .95; fc.globalAlpha = p.l; fc.fillStyle = p.c; fc.fillRect(p.x, p.y, p.z, p.z); }
+  if (parts.length) requestAnimationFrame(fxTick); else fxOn = false;
+}
+const face = (i, z = 34) => { const c = COLORS[i]; return `<svg width="${z}" height="${z}" viewBox="0 0 40 40" aria-hidden="true"><rect x="4" y="6" width="32" height="30" rx="8" fill="${c ? c.hex : '#64748b'}" stroke="rgba(255,255,255,.45)" stroke-width="2"/><circle cx="15" cy="19" r="3.2" fill="#0f172a"/><circle cx="25" cy="19" r="3.2" fill="#0f172a"/><circle cx="16" cy="18" r="1.1" fill="#fff"/><circle cx="26" cy="18" r="1.1" fill="#fff"/><path d="M14 26Q20 31 26 26" stroke="#0f172a" stroke-width="2.5" fill="none" stroke-linecap="round"/></svg>`; };
+let toastT;
+function toast(i, a, b = '') { $('tface').innerHTML = i < 0 ? '' : face(i); $('t1').textContent = a; $('t2').textContent = b; $('toast').classList.add('show'); clearTimeout(toastT); toastT = setTimeout(() => $('toast').classList.remove('show'), 2400); }
+
+/* modal(title, bodyHTML, [[label, class, fn], ...]) returns a close function */
+function modal(title, html, btns) {
+  const d = document.createElement('div');
+  d.className = 'back';
+  d.innerHTML = `<div class="modal" role="dialog" aria-modal="true"><h3>${esc(title)}</h3>${html}</div>`;
+  const close = () => d.remove();
+  for (const [label, cls, fn] of btns) { const b = document.createElement('button'); b.className = 'big ' + cls; b.textContent = label; b.onclick = () => { sfx.tap(); close(); fn && fn(); }; d.firstChild.append(b); }
+  $('modals').append(d);
+  return close;
+}
+
+/* ---------- Session ---------- */
+let me = { pid: '', sec: '' };      // this device
+let net = null, host = null;        // host is set only on the hosting phone
+let G = null;                       // latest state from the host
+let code = '', watching = false;
+let lastHost = 0, seenEv = -1, myEnds = 0, outbox = null, joinT = null, busyDice = false;
+
+async function identity() {
+  me = SS('me') || LS('me') || { pid: uid(12), sec: uid(16) };
+  // A second tab in the same browser gets its own identity, so it can be a second player.
+  if (navigator.locks) {
+    const free = await new Promise(r => navigator.locks.request('blast-' + me.pid, { ifAvailable: true }, l => { r(!!l); return l ? new Promise(() => {}) : undefined; }).catch(() => r(true)));
+    if (!free) { me = { pid: uid(12), sec: uid(16) }; navigator.locks.request('blast-' + me.pid, () => new Promise(() => {})); }
+    else if (!LS('me')) LS('me', me);
+  } else LS('me', me);
+  SS('me', me);
+}
+
+function startHosting(saved) {
+  leaveNet();
+  code = saved ? saved.code : Array.from(crypto.getRandomValues(new Uint8Array(5)), b => 'ABCDEFGHJKMNPQRSTUVWXYZ'[b % 23]).join('');
+  if (saved) me = { pid: saved.host, sec: saved.sec[saved.host] };
+  host = new Host(code, me.pid, saved);
+  let pend = 0;
+  const push = () => { pend = 0; const v = host.view(); net.send({ k: 'state', s: v }); LS('host', { at: Date.now(), S: host.S }); take(v); };
+  host.onChange = () => { if (!pend) pend = setTimeout(push, 50); };
+  net = new Net(code, true, m => host.act(m.p, m.c, m.a), ok => { if (ok) push(); status(); });
+  host.timer = setInterval(() => host.tick(), 300);
+  host.beat = setInterval(() => net.send({ k: 'beat', v: host.S.v }), 4000);
+  SS('in', { host: true, code });
+  host.act(me.pid, me.sec, { t: 'join', name: myName() });
+}
+function joinRoom(c, watch) {
+  leaveNet();
+  code = c; watching = !!watch; lastHost = 0;
+  net = new Net(code, false, m => {
+    lastHost = Date.now();
+    if (m.k === 'state') take(m.s); else if (m.k === 'beat' && (!G || m.v > G.v)) raw({ t: 'sync' });
+    status();
+  }, ok => { if (ok) hello(); status(); });
+  const hello = () => raw({ t: 'join', name: myName(), watch: watching });
+  let n = 0;
+  joinT = setInterval(() => {
+    n++;
+    if (G) { if (n % 5 === 0) raw({ t: 'ping' }); }
+    else { if (n % 3 === 0) hello(); if (n === 14) $('netTxt').textContent = `No answer from room ${code}. Check the code, and that the host has the game open.`; }
+    status();
+  }, 1000);
+  status();
+}
+function leaveNet() {
+  clearInterval(joinT);
+  if (host) { clearInterval(host.timer); clearInterval(host.beat); }
+  if (net) net.close();
+  net = host = G = null; seenEv = -1; outbox = null; sel = null; busyDice = false;
+}
+function goHome() { leaveNet(); SS('in', null); try { history.replaceState(null, '', location.pathname + location.search); } catch (e) {} render(); }
+const raw = a => { if (host) host.act(me.pid, me.sec, a); else if (net) net.send({ p: me.pid, c: me.sec, a }); };
+/* Game actions are re-sent until the host confirms them, in case a message gets lost. */
+function send(a) {
+  if (!G) return;
+  a = { ...a, i: uid(8), tn: G.tn };
+  if (host) return raw(a);
+  raw(a);
+  if (a.t === 'emote') return;
+  const o = outbox = { a, left: 6 };
+  const again = () => { if (outbox !== o || !o.left--) return; raw(o.a); setTimeout(again, 2500); };
+  setTimeout(again, 2500);
+}
+
+/* State arrives from the network, so check it before using it. */
+function take(s) {
+  if (!s || typeof s !== 'object' || !Array.isArray(s.seats) || s.seats.length !== 4 || !/^[.x0-3]{400}$/.test(s.board) || !['lobby', 'roll', 'play', 'over'].includes(s.phase)) return;
+  if (G && s.v <= G.v) return;
+  const old = G, int = x => Number.isInteger(x) ? x : 0;
+  s.v = int(s.v); s.tn = int(s.tn); s.turn = int(s.turn) & 3; s.watch = int(s.watch); s.buried = int(s.buried);
+  s.opts = s.opts || {}; s.ev = Array.isArray(s.ev) ? s.ev : []; s.ack = Array.isArray(s.ack) ? s.ack : [];
+  s.seats = s.seats.map(x => ({ kind: ['human', 'bot', 'empty'].includes(x.kind) ? x.kind : 'open', pid: x.pid, name: String(x.name || '').slice(0, 14), left: (Array.isArray(x.left) ? x.left : []).filter(id => PIECES[id]), bombs: int(x.bombs), out: !!x.out, stuck: !!x.stuck, last: x.last, roll: int(x.roll), wins: int(x.wins), on: !!x.on }));
+  s.b = s.board.split('');
+  s.me = s.seats.findIndex(x => x.pid === me.pid);
+  G = s;
+  myEnds = s.tl > 0 ? Date.now() + s.tl : 0;
+  if (outbox && s.ack.includes(outbox.a.i)) outbox = null;
+  if (!host) SS('in', { code, watching });
+  if (!old || old.board !== s.board || old.me !== s.me || old.phase !== s.phase) { ok4me = s.phase === 'play' && s.me >= 0 ? playable(s.b, s.me, s.seats[s.me].left) : []; dots = s.phase === 'play' && s.me >= 0 && !s.seats[s.me].out && onBoard(s.b, s.me) ? anchorsFor(s.b, s.me) : []; }
+  if (sel && (s.phase !== 'play' || s.me < 0 || !s.seats[s.me].left.includes(sel.id))) sel = null;
+  if (s.phase !== 'over') peek = false;
+  if (s.phase !== 'play') last = [];
+  if (seenEv < 0) seenEv = Math.max(0, ...s.ev.map(e => int(e.n)));
+  else for (const e of s.ev) if (e.n > seenEv) { seenEv = e.n; showEvent(e); }
+  const mine = x => x && x.phase === 'play' && x.turn === x.me && !x.busy;
+  if (mine(s) && (!mine(old) || old.tn !== s.tn)) { sfx.turn(); buzz([60, 40, 60]); if (!s.aim) aim = null; }
+  render();
+}
+function showEvent(e) {
+  const p = G.seats[e.s], who = p ? p.name : '';
+  if (e.k !== 'over' && !p) return;
+  const r = $('bwrap').getBoundingClientRect(), xy = (y, x) => [r.left + (x + .5) / 20 * r.width, r.top + (y + .5) / 20 * r.height];
+  if (e.k === 'place' && Array.isArray(e.cells)) { last = e.cells.map(String); sfx.place(); }
+  if (e.k === 'found') { sfx.good(); toast(e.s, `${who} found a 💣 bomb!`, 'It can clear a 3×3 area on a later turn.'); burst(...xy(9.5, 9.5), ['#facc15', '#f97316', '#ef4444']); }
+  if (e.k === 'pass') toast(e.s, `${who} is done`, 'No more turns this game.');
+  if (e.k === 'done') { sfx.good(); toast(e.s, `${who} placed every piece!`); }
+  if (e.k === 'timeout') toast(e.s, `${who} ran out of time`, 'Turn skipped.');
+  if (e.k === 'emote') { sfx.emote(); toast(e.s, who, EMOTES[e.m] || ''); }
+  if (e.k === 'blast') {
+    last = []; sfx.boom(); buzz(200);
+    $('bwrap').classList.remove('shake'); void $('bwrap').offsetWidth; $('bwrap').classList.add('shake');
+    burst(...xy(+e.r, +e.c), ['#f97316', '#ef4444', '#facc15', '#fff'], 44);
+    toast(e.s, `💥 ${who} set off a bomb!`, `Cleared ${+e.hit} square${+e.hit === 1 ? '' : 's'}.`);
+  }
+  if (e.k === 'dice') {
+    busyDice = true;
+    const x = +e.x, y = +e.y, d = document.createElement('div');
+    d.className = 'back';
+    d.innerHTML = `<div class="modal"><h3>${esc(who)} rolls for doubles</h3><div class="pair"><div class="die rolling">?</div><div class="die rolling">?</div></div><p class="mut">&nbsp;</p></div>`;
+    $('modals').append(d); sfx.rotate();
+    const dice = d.querySelectorAll('.die'), iv = setInterval(() => dice.forEach(q => { q.textContent = 1 + rnd(6); }), 70);
+    setTimeout(() => { clearInterval(iv); dice.forEach((q, i) => { q.classList.remove('rolling'); q.textContent = i ? y : x; }); d.querySelector('p').textContent = x === y ? '🎯 Doubles! Pick any target.' : 'No doubles. Turn lost, bomb kept.'; x === y ? sfx.good() : sfx.bad(); }, 800);
+    setTimeout(() => { d.remove(); busyDice = false; render(); }, 2250);
+  }
+  if (e.k === 'over') { sfx.good(); setTimeout(() => burst(innerWidth / 2, innerHeight * .3, COLORS.map(c => c.hex), 80), 200); }
+}
+
+/* ---------- Drawing ---------- */
+let ok4me = [], dots = [], last = [], sel = null, aim = null, peek = false; // sel: {id, shape, r, c}
+const myTurn = () => G && G.phase === 'play' && G.me === G.turn && !G.busy && !busyDice;
+const selCells = () => sel ? sel.shape.map(([r, c]) => [r + sel.r, c + sel.c]) : [];
+function clampSel() { const h = Math.max(...sel.shape.map(x => x[0])), w = Math.max(...sel.shape.map(x => x[1])); sel.r = Math.max(0, Math.min(19 - h, sel.r)); sel.c = Math.max(0, Math.min(19 - w, sel.c)); }
+
+const cv = $('board'), cx = cv.getContext('2d');
+function mark(i, x, y, z) { // small shape per color, so colors aren't the only way to tell players apart
+  cx.fillStyle = 'rgba(15,23,42,.32)'; cx.beginPath();
+  const m = z / 2, q = z * .17;
+  if (i === 0) cx.arc(x + m, y + m, q, 0, 7);
+  else if (i === 1) { cx.rect(x + m - q * 1.2, y + m - q * .4, q * 2.4, q * .8); cx.rect(x + m - q * .4, y + m - q * 1.2, q * .8, q * 2.4); }
+  else if (i === 2) { cx.moveTo(x + m, y + m - q * 1.25); cx.lineTo(x + m + q * 1.25, y + m); cx.lineTo(x + m, y + m + q * 1.25); cx.lineTo(x + m - q * 1.25, y + m); }
+  else cx.rect(x + m - q * .85, y + m - q * .85, q * 1.7, q * 1.7);
+  cx.fill();
+}
+function drawBlock(i, x, y, z, a = 1) {
+  const g = Math.max(.5, z * .03), t = z * .13; cx.globalAlpha = a;
+  cx.fillStyle = COLORS[i].hex; cx.fillRect(x + g, y + g, z - 2 * g, z - 2 * g);
+  cx.fillStyle = 'rgba(255,255,255,.38)'; cx.fillRect(x + g, y + g, z - 2 * g, t);
+  cx.fillStyle = COLORS[i].dark; cx.fillRect(x + g, y + z - g - t, z - 2 * g, t);
+  mark(i, x, y, z); cx.globalAlpha = 1;
+}
+function draw() {
+  if (!G || !cv.clientWidth) return;
+  const dpr = Math.min(3, devicePixelRatio || 1), W = Math.round(cv.clientWidth * dpr);
+  if (cv.width !== W) cv.width = cv.height = W;
+  const z = W / 20;
+  cx.fillStyle = '#0b1220'; cx.fillRect(0, 0, W, W);
+  for (let r = 0; r < 20; r++) for (let c = 0; c < 20; c++) {
+    const ch = G.b[r * 20 + c], x = c * z, y = r * z;
+    if (isBlock(ch)) { drawBlock(+ch, x, y, z); continue; }
+    cx.fillStyle = '#18243a'; cx.fillRect(x + .5, y + .5, z - 1, z - 1);
+    if (ch === 'x') { const g = cx.createRadialGradient(x + z / 2, y + z / 2, z * .1, x + z / 2, y + z / 2, z * .6); g.addColorStop(0, '#475569'); g.addColorStop(1, '#0f172a'); cx.fillStyle = g; cx.fillRect(x + .5, y + .5, z - 1, z - 1); }
+  }
+  COLORS.forEach((k, i) => { const [r, c] = k.corner; if (!isBlock(G.b[r * 20 + c]) && G.seats[i].kind !== 'empty') { cx.fillStyle = k.hex; cx.beginPath(); cx.arc((c + .5) * z, (r + .5) * z, z * .26, 0, 7); cx.fill(); } });
+  if (G.me >= 0 && !G.aim) { cx.fillStyle = COLORS[G.me].hex; cx.globalAlpha = .6; for (const [r, c] of dots) { cx.beginPath(); cx.arc((c + .5) * z, (r + .5) * z, z * .15, 0, 7); cx.fill(); } cx.globalAlpha = 1; }
+  cx.lineWidth = z * .1; cx.strokeStyle = '#fff';
+  for (const k of last) { const [r, c] = k.split(',').map(Number); cx.globalAlpha = .75; cx.strokeRect(c * z + z * .09, r * z + z * .09, z * .82, z * .82); cx.globalAlpha = 1; }
+  if (sel && G.phase === 'play') {
+    const cells = selCells(), good = checkMove(G.b, G.me, cells).ok;
+    for (const [r, c] of cells) {
+      if (good) drawBlock(G.me, c * z, r * z, z); else { cx.fillStyle = 'rgba(239,68,68,.6)'; cx.fillRect(c * z, r * z, z, z); }
+      cx.strokeStyle = good ? '#fff' : '#fecaca'; cx.lineWidth = z * .09; cx.strokeRect(c * z + 1, r * z + 1, z - 2, z - 2);
+    }
+  }
+  if (aim && G.aim && myTurn()) {
+    cx.fillStyle = 'rgba(249,115,22,.55)'; cx.strokeStyle = '#fde047'; cx.lineWidth = z * .14;
+    const r = Math.max(0, aim[0] - 1), c = Math.max(0, aim[1] - 1), r2 = Math.min(20, aim[0] + 2), c2 = Math.min(20, aim[1] + 2);
+    cx.fillRect(c * z, r * z, (c2 - c) * z, (r2 - r) * z); cx.strokeRect(c * z, r * z, (c2 - c) * z, (r2 - r) * z);
+  }
+}
+new ResizeObserver(draw).observe(cv);
+
+function pieceSVG(id, i, z = 48) {
+  const s = PIECES[id], h = Math.max(...s.map(x => x[0])) + 1, w = Math.max(...s.map(x => x[1])) + 1, u = Math.min(11, (z - 2) / Math.max(h, w));
+  return `<svg width="${w * u}" height="${h * u}" aria-hidden="true">${s.map(([r, c]) => `<rect x="${c * u + .6}" y="${r * u + .6}" width="${u - 1.2}" height="${u - 1.2}" rx="2" fill="${COLORS[i].hex}"/>`).join('')}</svg>`;
+}
+
+function status() {
+  const el = $('net'), b = $('netBtn');
+  let t = '', act = '';
+  if (net && !net.ok) t = 'Connecting…';
+  else if (net && !host && !G) t = $('netTxt').textContent.startsWith('No answer') ? $('netTxt').textContent : `Looking for room ${code}…`;
+  else if (net && !host && lastHost && Date.now() - lastHost > 11000) t = "Waiting for the host's phone. The game picks up when it's back.";
+  else if (host && G && G.phase === 'play') { const p = G.seats[G.turn]; if (p.kind === 'human' && !p.on) { t = `${p.name} lost connection.`; act = 'Let a bot play'; } }
+  if (net && !G) act = 'Cancel';
+  el.hidden = !t; if ($('netTxt').textContent !== t) $('netTxt').textContent = t;
+  b.hidden = !act; b.textContent = act;
+}
+function render() {
+  const ph = !G ? 'home' : G.phase === 'play' || peek ? 'game' : G.phase;
+  ['home', 'lobby', 'roll', 'game', 'over'].forEach(id => { $(id).hidden = id !== ph; });
+  document.body.classList.toggle('playing', ph === 'game');
+  $('menuBtn').hidden = !net;
+  document.title = myTurn() ? '● Your turn! BLOKUS BLAST!' : 'BLOKUS BLAST!';
+  status();
+  if (ph === 'home') return renderHome();
+  ({ lobby: renderLobby, roll: renderRoll, game: renderGame, over: renderOver })[ph]();
+}
+function renderHome() {
+  const s = LS('host'), fresh = s && s.S && Date.now() - s.at < 864e5 && !net;
+  $('resume').hidden = !fresh;
+  if (fresh) $('resumeTxt').textContent = `You were hosting room ${s.S.code}.`;
+}
+const invite = () => location.origin + location.pathname + '#' + code;
+let qrFor = '';
+function renderLobby() {
+  $('roomCode').textContent = code;
+  const web = /^https?:$/.test(location.protocol);
+  $('qr').hidden = $('shareBtn').hidden = !web; $('fileNote').hidden = web;
+  if (web && qrFor !== code) { qrFor = code; const q = qrcode(0, 'M'); q.addData(invite()); q.make(); $('qr').innerHTML = q.createSvgTag({ cellSize: 4, margin: 0, scalable: true }); }
+  $('seats').innerHTML = G.seats.map((s, i) => {
+    const c = COLORS[i].label;
+    if (s.kind === 'open') return `<button class="seat" data-sit="${i}">${face(i, 38)}<span><b>${c}</b><small class="mut">${G.opts.bots ? 'A bot plays if nobody sits here' : 'Open seat'}</small></span><span class="sm">${G.me < 0 ? 'Sit here' : 'Switch'}</span></button>`;
+    return `<div class="seat">${face(i, 38)}<span><b>${esc(s.name)}${i === G.me ? ' (you)' : ''}</b><small class="mut">${c}${s.pid === G.host ? ' · host' : ''}${s.on ? '' : ' · offline'}${s.wins ? ` · 🏆 ${s.wins}` : ''}</small></span>${i === G.me ? '<button class="sm" data-stand>Just watch</button>' : host ? `<button class="sm" data-kick="${i}">Remove</button>` : ''}</div>`;
+  }).join('');
+  $('watchTxt').textContent = G.watch ? `${G.watch} watching` : '';
+  $('opts').hidden = $('startBtn').hidden = !host;
+  const n = G.seats.filter(s => s.kind === 'human').length;
+  $('startBtn').disabled = !G.opts.bots && n < 2;
+  $('oBots').checked = !!G.opts.bots; $('oTough').value = G.opts.tough ? '1' : '0'; $('oTimer').value = String(G.opts.timer || 0);
+  $('waitTxt').textContent = host ? (!G.opts.bots && n < 2 ? 'You need at least 2 players, or turn bots on.' : '') : 'Waiting for the host to start the game.';
+}
+function renderRoll() {
+  const inn = G.seats.map((s, i) => i).filter(i => G.seats[i].kind !== 'open' && G.seats[i].kind !== 'empty');
+  const done = inn.every(i => G.seats[i].roll !== 0), top = Math.max(...inn.map(i => G.seats[i].roll)), lead = inn.filter(i => G.seats[i].roll === top);
+  $('rollTxt').textContent = !done ? 'Highest roll starts. Play then goes clockwise around the board.' : lead.length > 1 ? 'Tie! Those players roll again.' : `${G.seats[lead[0]].name} rolled a ${top} and goes first!`;
+  $('dice').innerHTML = inn.map(i => { const s = G.seats[i]; return `<div class="dcard${done && lead.length === 1 && lead[0] === i ? ' win' : ''}${s.roll < 0 ? ' out' : ''}">${face(i, 36)}<span>${esc(s.name)}</span><div class="die${s.roll ? '' : ' rolling'}">${s.roll > 0 ? s.roll : s.roll < 0 ? '–' : '?'}</div></div>`; }).join('');
+  $('rollBtn').hidden = !(G.me >= 0 && G.seats[G.me].roll === 0);
+  $('rollAllBtn').hidden = !(host && inn.some(i => i !== G.me && G.seats[i].kind === 'human' && G.seats[i].roll === 0));
+}
+let trayKey = '';
+function renderGame() {
+  const mine = myTurn(), cur = G.seats[G.turn], my = G.me >= 0 ? G.seats[G.me] : null, playing = !!my && G.phase === 'play' && my.left.length > 0 && !my.out;
+  $('chips').innerHTML = G.seats.map((s, i) => s.kind === 'open' || s.kind === 'empty' ? '' : `<div class="chip${i === G.turn && G.phase === 'play' ? ' on' : ''}${s.out || (s.stuck && !s.bombs) ? ' off' : ''}" ${i === G.turn && G.phase === 'play' ? `style="border-color:${COLORS[i].hex}"` : ''}>${face(i, 24)}<b>${esc(s.name)}</b><span>${!s.on ? 'offline' : s.out ? (s.left.length ? 'done' : 'all placed') : s.stuck ? 'blocked' : squares(s.left) + ' left'}</span>${s.bombs ? `<span class="badge">💣${s.bombs}</span>` : ''}</div>`).join('');
+  $('bwrap').classList.toggle('mine', mine); if (G.me >= 0) $('bwrap').style.setProperty('--me', COLORS[G.me].hex);
+  $('ctrl').hidden = $('tray').hidden = !playing; $('trow').hidden = !my || G.phase !== 'play'; $('passBtn').hidden = !playing;
+  const chk = sel && my ? checkMove(G.b, G.me, selCells()) : null;
+  let h;
+  if (G.phase === 'over') h = 'Final board. Open Menu to go back to the scores.';
+  else if (mine && G.aim) h = aim ? 'Drag to adjust, then tap Fire.' : '🎯 Tap the board to pick your target.';
+  else if (mine && my.stuck) h = 'No piece fits. Use a bomb to make room, or tap "I\'m done".';
+  else if (sel) h = mine ? chk.why : `${chk.ok ? 'That fits.' : chk.why} Waiting for ${cur.name}.`;
+  else if (mine) h = 'Your turn! Drag a piece onto the board, or tap one.';
+  else h = `${cur.name}'s turn${playing ? '. You can line up your next move.' : ''}`;
+  $('hint').textContent = h;
+  $('rotBtn').disabled = $('flipBtn').disabled = !sel; $('hintBtn').disabled = !ok4me.length || G.aim && mine;
+  $('bombBtn').disabled = !mine || G.aim || !(my && my.bombs);
+  const pb = $('placeBtn'); pb.textContent = mine && G.aim ? '💥 Fire' : '✔ Place'; pb.disabled = !!outbox || !mine || (G.aim ? !aim : !(chk && chk.ok)); $('passBtn').disabled = !mine || G.aim;
+  if (my) {
+    $('trayTxt').textContent = `${COLORS[G.me].label}: ${my.left.length} pieces`;
+    const ids = my.left.slice().reverse(), key = G.me + ids.join() + '|' + ok4me.join();
+    if (key !== trayKey) { trayKey = key; $('tray').innerHTML = ids.map(id => `<button class="pc${ok4me.includes(id) ? '' : ' no'}" data-p="${id}" aria-label="Piece ${id}, ${PIECES[id].length} squares">${pieceSVG(id, G.me)}</button>`).join(''); }
+    for (const b of $('tray').children) b.classList.toggle('sel', !!sel && sel.id === b.dataset.p);
+  }
+  draw();
+}
+function renderOver() {
+  const rows = G.seats.map((s, i) => ({ s, i, p: scoreOf(s) })).filter(x => x.s.kind === 'human' || x.s.kind === 'bot').sort((a, b) => b.p - a.p);
+  $('podium').innerHTML = rows.map(x => { const k = rows.filter(y => y.p > x.p).length; return `<div class="seat"><span style="font-size:1.6rem;text-align:center">${['🥇', '🥈', '🥉', '4'][k]}</span><span style="display:flex;gap:8px;align-items:center">${face(x.i, 32)}<span><b>${esc(x.s.name)}</b><small class="mut">${x.s.left.length} pieces left${x.s.wins ? ` · 🏆 ${x.s.wins}` : ''}</small></span></span><span class="score">${x.p > 0 ? '+' : ''}${x.p}</span></div>`; }).join('');
+  $('againBtn').hidden = !host; $('againTxt').textContent = host ? '' : 'The host can start another round.';
+}
+
+/* ---------- Choosing and moving pieces ---------- */
+function pick(id, keep) {
+  if (sel && sel.id === id) return;
+  const b = G.b, first = !onBoard(b, G.me);
+  let shape = normalize(PIECES[id]), r = sel ? sel.r : 8, c = sel ? sel.c : 8;
+  if (first && !keep) eachMove(b, G.me, id, anchorsFor(b, G.me), cells => { shape = normalize(cells); r = Math.min(...cells.map(x => x[0])); c = Math.min(...cells.map(x => x[1])); return true; });
+  sel = { id, shape, r, c }; clampSel();
+}
+function turnPiece(fn, s) { if (!sel) return; const h = q => [Math.max(...q.map(x => x[0])) / 2, Math.max(...q.map(x => x[1])) / 2], a = h(sel.shape); sel.shape = fn(sel.shape); const b = h(sel.shape); sel.r = Math.round(sel.r + a[0] - b[0]); sel.c = Math.round(sel.c + a[1] - b[1]); clampSel(); s(); renderGame(); }
+const cellAt = e => { const r = cv.getBoundingClientRect(); return [(e.clientY - r.top) / r.height * 20, (e.clientX - r.left) / r.width * 20]; };
+function centre(e) { // put the piece just above the fingertip so it stays visible
+  const [y, x] = cellAt(e), h = Math.max(...sel.shape.map(q => q[0])) + 1, w = Math.max(...sel.shape.map(q => q[1])) + 1;
+  sel.r = Math.round(y - h / 2 - (e.pointerType === 'mouse' ? 0 : h / 2 + 1.2)); sel.c = Math.round(x - w / 2); clampSel();
+}
+let drag = null;
+cv.addEventListener('pointerdown', e => {
+  if (!G || G.phase !== 'play') return;
+  const p = cellAt(e);
+  if (myTurn() && G.aim) { drag = { aim: true }; aim = p.map(v => Math.max(0, Math.min(19, Math.floor(v)))); sfx.tap(); }
+  else if (sel) drag = { p, r: sel.r, c: sel.c, moved: false };
+  else { if (myTurn() && !G.aim) { $('hint').textContent = 'Pick one of your pieces first.'; sfx.bad(); } return; }
+  try { cv.setPointerCapture(e.pointerId); } catch (x) {}
+  renderGame();
+});
+cv.addEventListener('pointermove', e => {
+  if (!drag) return;
+  const p = cellAt(e);
+  if (drag.aim) aim = p.map(v => Math.max(0, Math.min(19, Math.floor(v))));
+  else if (sel) { const dy = p[0] - drag.p[0], dx = p[1] - drag.p[1]; if (Math.hypot(dy, dx) > .6) drag.moved = true; if (!drag.moved) return; sel.r = Math.round(drag.r + dy); sel.c = Math.round(drag.c + dx); clampSel(); }
+  renderGame();
+});
+cv.addEventListener('pointerup', () => {
+  const d = drag; drag = null;
+  if (!d || d.aim || d.moved || !sel) return;
+  const r = Math.floor(d.p[0]), c = Math.floor(d.p[1]);
+  if (selCells().some(([y, x]) => Math.abs(y - r) + Math.abs(x - c) <= 1)) return turnPiece(rotateShape, sfx.rotate);
+  sel.r = r - Math.floor(Math.max(...sel.shape.map(q => q[0])) / 2); sel.c = c - Math.floor(Math.max(...sel.shape.map(q => q[1])) / 2);
+  clampSel(); sfx.tap(); renderGame();
+});
+cv.addEventListener('pointercancel', () => { drag = null; });
+
+let pull = null; // dragging a piece out of the tray
+$('tray').addEventListener('pointerdown', e => { const b = e.target.closest('.pc'); if (b && !(G.aim && myTurn())) pull = { id: b.dataset.p, x: e.clientX, y: e.clientY, on: false, pid: e.pointerId }; });
+window.addEventListener('pointermove', e => {
+  if (!pull || e.pointerId !== pull.pid || !G || G.me < 0) return;
+  if (!pull.on) {
+    const dx = Math.abs(e.clientX - pull.x), dy = Math.abs(e.clientY - pull.y);
+    if (innerWidth < 700 ? !(dy > 10 && dy > dx) : dx + dy < 10) return;
+    pull.on = true; if (!sel || sel.id !== pull.id) { sel = null; pick(pull.id, true); } sfx.tap();
+  }
+  centre(e); renderGame();
+});
+const endPull = e => { if (pull && e.pointerId === pull.pid) { if (pull.on) pullEnd = Date.now(); pull = null; } };
+let pullEnd = 0;
+window.addEventListener('pointerup', endPull); window.addEventListener('pointercancel', endPull);
+$('tray').addEventListener('click', e => { const b = e.target.closest('.pc'); if (!b || Date.now() - pullEnd < 300 || (G.aim && myTurn())) return; sfx.tap(); pick(b.dataset.p); renderGame(); });
+
+$('rotBtn').onclick = () => turnPiece(rotateShape, sfx.rotate);
+$('flipBtn').onclick = () => turnPiece(flipShape, sfx.flip);
+$('hintBtn').onclick = () => {
+  const m = bestMove(G.b, G.me, sel && ok4me.includes(sel.id) ? [sel.id] : ok4me);
+  if (!m) return;
+  sfx.good(); sel = { id: m.id, shape: normalize(m.cells), r: Math.min(...m.cells.map(x => x[0])), c: Math.min(...m.cells.map(x => x[1])) };
+  renderGame(); const b = $('tray').querySelector('.sel'); if (b) b.scrollIntoView({ block: 'nearest', inline: 'center' });
+};
+$('placeBtn').onclick = () => {
+  if (G.aim) { if (aim) { send({ t: 'fire', r: aim[0], c: aim[1] }); aim = null; } }
+  else if (sel) send({ t: 'place', p: sel.id, cells: selCells() });
+  if (G) render();
+};
+$('passBtn').onclick = () => modal('Finish for this game?', `<p class="mut">You won't get any more turns. ${ok4me.length ? `You still have ${ok4me.length} piece${ok4me.length === 1 ? '' : 's'} that fit.` : ''}</p>`, [["Yes, I'm done", 'boom', () => { sel = null; send({ t: 'pass' }); }], ['Keep playing', 'plain']]);
+$('bombBtn').onclick = () => modal('💣 Use a bomb', '<p class="mut">This uses your turn. It clears a 3×3 area, including your own blocks. Scores don\'t change, but it opens up space.<br><br>Aiming needs doubles, a 1 in 6 chance. Miss and you lose the turn but keep the bomb.</p>', [
+  ['🎲 Blast a random spot', 'boom', () => send({ t: 'blast' })],
+  ['🎯 Roll doubles to aim it', '', () => send({ t: 'doubles' })],
+  ['Cancel', 'plain']]);
+$('emoteBtn').onclick = () => { const close = modal('React', `<div class="emotes">${EMOTES.map((m, i) => `<button data-m="${i}">${m}</button>`).join('')}</div>`, [['Close', 'plain']]); $('modals').lastChild.onclick = e => { const b = e.target.closest('[data-m]'); if (b) { send({ t: 'emote', m: +b.dataset.m }); close(); } }; };
+
+/* ---------- Buttons outside the board ---------- */
+const myName = () => ($('name').value.trim() || 'Player').slice(0, 14);
+$('name').value = LS('name') || '';
+$('name').oninput = () => LS('name', $('name').value);
+const needName = () => { if ($('name').value.trim()) return true; $('name').focus(); toast(-1, 'Type your name first'); return false; };
+$('hostBtn').onclick = () => { if (!needName()) return; const go = () => { sfx.tap(); startHosting(); }; if (!$('resume').hidden) modal('Start a new game?', '<p class="mut">This ends the game you were hosting.</p>', [['Start new', '', go], ['Cancel', 'plain']]); else go(); };
+$('joinBtn').onclick = () => { if (!needName()) return; const c = $('code').value.toUpperCase().replace(/[^A-Z]/g, ''); if (c.length !== 5) { $('code').focus(); return toast(-1, 'The room code has 5 letters'); } sfx.tap(); joinRoom(c); };
+$('code').onkeydown = $('name').onkeydown = e => { if (e.key === 'Enter') { e.target.blur(); if ($('code').value) $('joinBtn').click(); } };
+$('resumeBtn').onclick = () => { const s = LS('host'); if (s) startHosting(s.S); };
+$('netBtn').onclick = () => { if (!G) goHome(); else send({ t: 'bot', n: G.turn }); };
+$('seats').onclick = e => { const b = e.target.closest('button'); if (!b) return; sfx.tap(); if (b.dataset.sit) send({ t: 'sit', n: +b.dataset.sit }); else if (b.dataset.kick) send({ t: 'kick', n: +b.dataset.kick }); else send({ t: 'stand' }); };
+$('oBots').onchange = $('oTough').onchange = $('oTimer').onchange = () => send({ t: 'opts', bots: $('oBots').checked, tough: $('oTough').value === '1', timer: +$('oTimer').value });
+$('startBtn').onclick = () => { sfx.tap(); send({ t: 'start' }); };
+$('rollBtn').onclick = () => { sfx.rotate(); $('rollBtn').hidden = true; send({ t: 'roll' }); };
+$('rollAllBtn').onclick = () => send({ t: 'rollall' });
+$('againBtn').onclick = () => { sfx.tap(); send({ t: 'lobby' }); };
+$('peekBtn').onclick = () => { peek = true; render(); };
+$('shareBtn').onclick = async () => {
+  const url = invite();
+  try { if (navigator.share) { await navigator.share({ title: 'BLOKUS BLAST!', text: `Join my game. Room code ${code}`, url }); return; } } catch (e) { if (e.name === 'AbortError') return; }
+  try { await navigator.clipboard.writeText(url); toast(-1, 'Invite link copied'); } catch (e) { modal('Invite link', `<p style="user-select:text;-webkit-user-select:text;overflow-wrap:anywhere">${esc(url)}</p>`, [['Close', 'plain']]); }
+};
+const setMute = () => { $('muteBtn').textContent = soundOn ? '🔊' : '🔇'; };
+$('muteBtn').onclick = () => { soundOn = !soundOn; LS('mute', !soundOn); setMute(); sfx.tap(); };
+setMute();
+$('helpBtn').onclick = () => modal('How to play', `<ul><li>Your first piece covers your corner dot.</li><li>Each new piece must touch your own color <b>corner to corner</b>, never edge to edge. Small dots show where you can connect.</li><li>Drag a piece from the tray. Drag it on the board to move it, tap it to rotate.</li><li>Faded pieces don't fit anywhere right now.</li><li>Three 💣 bombs are buried on the board. Cover one to pick it up, then use it on a later turn to clear a 3×3 area.</li><li>If you're blocked you're skipped, and you're back in if a blast opens space.</li><li>Fewest squares left wins. Placing everything scores +15, or +20 if the single square went last.</li></ul>`, [['Got it', 'go']]);
+$('menuBtn').onclick = () => {
+  const b = [];
+  if (peek) b.push(['Back to scores', 'go', () => { peek = false; render(); }]);
+  if (host && G && G.phase !== 'lobby') b.push(['Back to lobby', '', () => modal('Stop this round?', '<p class="mut">Everyone returns to the lobby.</p>', [['Back to lobby', 'boom', () => send({ t: 'lobby' })], ['Cancel', 'plain']])]);
+  b.push([host ? 'Close the room' : 'Leave the game', 'boom', () => modal(host ? 'Close the room?' : 'Leave the game?', `<p class="mut">${host ? 'This ends the game for everyone.' : 'A bot takes your seat if a round is on.'}</p>`, [['Yes', 'boom', () => { if (host) LS('host', null); else raw({ t: 'leave' }); setTimeout(goHome, 150); }], ['Cancel', 'plain']])]);
+  b.push(['Close menu', 'plain']);
+  modal('Room ' + code, '', b);
+};
+
+/* ---------- Staying connected ---------- */
+let wake;
+const keepOn = async () => { try { if (net && !document.hidden && navigator.wakeLock && (!wake || wake.released)) wake = await navigator.wakeLock.request('screen'); } catch (e) {} };
+document.addEventListener('visibilitychange', () => { if (!document.hidden && net) { net.wake(); keepOn(); if (host) host.changed(); else raw({ t: 'sync' }); } });
+window.addEventListener('online', () => net && net.wake());
+document.addEventListener('pointerdown', keepOn);
+setInterval(() => { const l = Math.ceil((myEnds - Date.now()) / 1000), on = G && G.phase === 'play' && myEnds > 0; $('clock').hidden = !on; if (on) { $('clock').textContent = Math.max(0, l) + 's'; $('clock').classList.toggle('low', l <= 10); } }, 250);
+setInterval(status, 2000);
+
+(async () => {
+  await identity();
+  const h = (location.hash.slice(1).toUpperCase().match(/^[A-Z]{5}$/) || [])[0], was = SS('in'), saved = LS('host');
+  render();
+  if (was && was.host && saved && saved.S.code === was.code) return startHosting(saved.S);
+  if (was && was.code && (!h || h === was.code)) return joinRoom(was.code, was.watching);
+  if (h) { $('code').value = h; $('home').prepend($('joinCard')); $('home').prepend($('name').closest('.card')); $('joinBtn').textContent = `Join room ${h}`; $('code').hidden = true; $('hostCard').hidden = true; }
+})();
+
+</script>
+</body>
+</html>
