@@ -44,8 +44,16 @@ button.seat{border:1px dashed var(--line)}
 .dice{display:grid;grid-template-columns:1fr 1fr;gap:10px}
 .dcard{background:rgba(15,23,42,.65);border:2px solid transparent;border-radius:14px;padding:12px;display:flex;flex-direction:column;align-items:center;gap:6px;font-weight:800;font-size:.9rem}
 .dcard.win{border-color:var(--gold);box-shadow:0 0 18px rgba(250,204,21,.35)}.dcard.out{opacity:.4}
-.die{width:54px;height:54px;border-radius:12px;background:linear-gradient(145deg,#fff,#cbd5e1);color:#0f172a;font-size:1.6rem;font-weight:900;display:grid;place-items:center;box-shadow:0 5px 12px rgba(0,0,0,.4),inset 0 -3px 0 #94a3b8}
-.die.rolling{animation:shake .18s infinite}
+.die{--s:84px;width:var(--s);height:calc(var(--s)*1.16);perspective:calc(var(--s)*5);position:relative;margin:6px 0 4px}
+.die::after{content:"";position:absolute;left:8%;right:8%;bottom:-3%;height:16%;border-radius:50%;background:radial-gradient(closest-side,rgba(0,0,0,.6),transparent)}
+.hopper,.tilt,.cube{position:absolute;left:0;top:0;width:var(--s);height:var(--s);transform-style:preserve-3d}
+.hopper{z-index:1}.tilt{transform:rotateX(-20deg) rotateY(-26deg) scale(.8)}
+.cube{transition:transform 1.25s cubic-bezier(.16,.72,.22,1)}
+.fc{position:absolute;inset:0;border-radius:15%;background:radial-gradient(circle at 32% 26%,var(--hi),var(--c) 58%,var(--lo));box-shadow:inset 0 0 calc(var(--s)*.07) rgba(255,255,255,.55),inset 0 calc(var(--s)*-.04) calc(var(--s)*.1) rgba(0,0,0,.28);display:grid;grid-template:repeat(3,1fr)/repeat(3,1fr);padding:14%;place-items:center}
+.in{position:absolute;inset:1.5%;background:var(--lo);border-radius:4%}
+.pip{width:74%;height:74%;border-radius:50%;background:radial-gradient(circle at 38% 30%,var(--p1),var(--p2));box-shadow:inset 0 2px 3px rgba(0,0,0,.45),0 1px 1px rgba(255,255,255,.45)}
+.die.hop .hopper{animation:hop 1.25s}.die.idle .hopper{animation:wob 1.5s ease-in-out infinite}
+.dcard .res{font-size:1.5rem;line-height:1;font-weight:900;min-height:1.5rem}
 /* game */
 .chips{display:grid;grid-auto-flow:column;grid-auto-columns:1fr;gap:6px;margin-bottom:6px}
 .chip{background:rgba(30,41,59,.85);border:2px solid rgba(255,255,255,.08);border-radius:12px;padding:4px;display:grid;grid-template-columns:24px 1fr;gap:0 5px;align-items:center;position:relative;text-align:left}
@@ -54,7 +62,7 @@ button.seat{border:1px dashed var(--line)}
 .chip b{font-size:.76rem;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;line-height:1.2}
 .chip span{font-size:.7rem;color:var(--muted);font-weight:700;white-space:nowrap;line-height:1.2}
 .badge{position:absolute;top:-7px;right:-3px;background:#dc2626;color:#fff!important;font-size:.68rem;font-weight:900;padding:1px 6px;border-radius:99px}
-.bwrap{position:relative;width:min(100%,calc(100dvh - 318px));min-width:min(100%,280px);margin:0 auto;aspect-ratio:1;background:#0b1220;border-radius:12px;padding:5px;border:2px solid var(--line)}
+.bwrap{position:relative;width:min(100%,calc(100dvh - 312px));min-width:min(100%,280px);margin:0 auto;aspect-ratio:1;background:#0b1220;border-radius:10px;padding:3px;border:0}
 .bwrap.mine{box-shadow:0 0 0 2px var(--me),0 0 26px -4px var(--me)}
 .bwrap.shake{animation:bshake .42s}
 #board{width:100%;height:100%;display:block;touch-action:none;border-radius:6px}
@@ -68,7 +76,11 @@ button.seat{border:1px dashed var(--line)}
 .tray{display:flex;gap:7px;overflow-x:auto;padding:7px 5px;background:rgba(15,23,42,.7);border-radius:14px;border:1px solid var(--line)}
 .pc{flex:none;width:60px;height:60px;background:var(--panel);border:2px solid rgba(255,255,255,.08);border-radius:12px;display:grid;place-items:center;padding:4px;touch-action:pan-x}
 .pc.sel{border-color:var(--gold);background:#334155}.pc.no{opacity:.28}
-.emotes{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}.emotes button{padding:12px 4px;border-radius:12px;background:var(--panel2);border:1px solid var(--line);font-weight:700}
+.emotes{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}.emotes button{padding:6px 2px 8px;border-radius:14px;background:var(--panel2);border:1px solid var(--line);font-weight:800;font-size:.9rem}.emotes svg{width:100%;height:auto;max-width:92px;display:block;margin:auto;overflow:visible}
+.epop{position:fixed;z-index:58;width:148px;margin:-88px 0 0 -74px;text-align:center;pointer-events:none;animation:epop 2.6s both}
+.epop svg{width:148px;height:auto;overflow:visible;display:block;filter:drop-shadow(0 8px 10px rgba(0,0,0,.45))}.epop svg>g{transform-origin:50% 90%}
+.epop b{display:inline-block;background:#fff;color:#0f172a;border-radius:99px;padding:3px 12px;font-size:.9rem;font-weight:900;box-shadow:0 4px 10px rgba(0,0,0,.4);margin-top:-6px;position:relative;white-space:nowrap}
+.m0 svg>g{animation:e0 .5s infinite}.m1 svg>g{animation:e1 .22s infinite}.m2 svg>g{animation:e2 .7s both}.m3 svg>g{animation:e3 .12s infinite}.m4 svg>g{animation:e4 1s infinite}.m5 svg>g{animation:e5 1.1s both}
 .toast{position:fixed;top:calc(12px + env(safe-area-inset-top));left:50%;transform:translate(-50%,-180%);background:#0f172a;border:2px solid var(--gold);border-radius:18px;padding:7px 16px 7px 10px;display:flex;align-items:center;gap:10px;z-index:60;box-shadow:0 12px 30px rgba(0,0,0,.55);transition:transform .28s cubic-bezier(.22,1.28,.36,1);pointer-events:none;width:max-content;max-width:94vw}
 .toast.show{transform:translate(-50%,0)}.toast b{display:block;font-size:.9rem}.toast small{color:#cbd5e1}
 .back{position:fixed;inset:0;background:rgba(2,6,23,.78);display:grid;place-items:center;padding:16px;z-index:50}
@@ -77,7 +89,15 @@ button.seat{border:1px dashed var(--line)}
 .pair{display:flex;justify-content:center;gap:14px;margin:14px 0}
 #fx{position:fixed;inset:0;pointer-events:none;z-index:55;width:100%;height:100%}
 .score{font-weight:900;font-size:1.2rem}
-@keyframes shake{25%{transform:rotate(-10deg) scale(1.06)}75%{transform:rotate(10deg) scale(1.06)}}
+@keyframes hop{0%{transform:translateY(0)}22%{transform:translateY(-46%) rotate(-9deg)}48%{transform:translateY(0)}62%{transform:translateY(-17%) rotate(5deg)}78%{transform:translateY(0)}87%{transform:translateY(-5%)}}
+@keyframes wob{50%{transform:translateY(-5%) rotate(5deg)}}
+@keyframes e0{0%,100%{transform:translateY(0) scale(1.06,.94)}50%{transform:translateY(-20%) scale(.96,1.05)}}
+@keyframes e1{0%,100%{transform:rotate(-7deg)}50%{transform:rotate(7deg) translateY(-4%)}}
+@keyframes e2{0%{transform:scale(.7,.7)}18%{transform:scale(.92,1.22) translateY(-8%)}40%,100%{transform:scale(1)}}
+@keyframes e3{0%,100%{transform:translateX(-3%)}50%{transform:translateX(3%)}}
+@keyframes e4{0%,100%{transform:rotate(-5deg)}50%{transform:rotate(5deg) translateY(-3%)}}
+@keyframes e5{0%{transform:rotate(0) translateY(-30%)}22%{transform:translateY(6%) scale(1.2,.78)}40%{transform:rotate(-11deg)}62%{transform:rotate(9deg)}82%{transform:rotate(-4deg)}100%{transform:none}}
+@keyframes epop{0%{opacity:0;transform:scale(.2)}12%{opacity:1;transform:scale(1.12)}20%,86%{opacity:1;transform:scale(1)}100%{opacity:0;transform:scale(.7)}}
 @keyframes bshake{20%{transform:translate(-6px,4px)}40%{transform:translate(6px,-4px)}60%{transform:translate(-4px,-3px)}80%{transform:translate(4px,3px)}}
 /* wide screens: unfolded phones, tablets, laptops, TVs */
 @media(min-width:700px){
@@ -112,6 +132,10 @@ button.seat{border:1px dashed var(--line)}
     <div class="card"><h2>Players</h2><div id="seats"></div><p class="mut" id="watchTxt"></p></div>
     <div class="card" id="opts" hidden><h2>Game options</h2>
       <label class="opt">Bots fill empty seats<input type="checkbox" id="oBots"></label>
+      <label class="opt">Bombs<input type="checkbox" id="oBombs"></label>
+      <label class="opt">Corner hint dots<input type="checkbox" id="oDots"></label>
+      <label class="opt">Hint button<input type="checkbox" id="oHints"></label>
+      <button class="sm" id="classicBtn" style="width:100%;min-height:44px;margin:4px 0 6px"></button>
       <label class="opt">Bot skill<select id="oTough"><option value="0">Easy</option><option value="1">Tough</option></select></label>
       <label class="opt">Turn timer<select id="oTimer"><option value="0">Off</option><option value="30">30 seconds</option><option value="60">60 seconds</option><option value="90">90 seconds</option></select></label></div>
     <button class="big go" id="startBtn" hidden>Start game</button><p class="mut" id="waitTxt" style="text-align:center"></p>
@@ -2458,7 +2482,7 @@ const PIECES = {
   Y5: [[0,1],[1,0],[1,1],[1,2],[1,3]], Z5: [[0,0],[1,0],[1,1],[1,2],[2,2]]
 };
 const PIECE_IDS = Object.keys(PIECES);
-const EMOTES = ['🎉 Yay!', '😂 Haha!', '😲 Whoa!', '😤 Grr!', '😎 Cool!', '💥 Oof!'];
+const EMOTES = ['Yay!', 'Haha!', 'Whoa!', 'Grr!', 'Cool!', 'Oof!'];
 const BOT_NAMES = COLORS.map(c => c.mascot + ' Bot');
 const ORTHO = [[-1,0],[1,0],[0,-1],[0,1]], DIAG = [[-1,-1],[-1,1],[1,-1],[1,1]];
 
@@ -2574,7 +2598,7 @@ class Host {
   constructor(code, hostPid, saved) {
     this.S = saved || {
       v: 1, code, host: hostPid, phase: 'lobby', seats: [0, 1, 2, 3].map(openSeat), board: Array(400).fill('.'),
-      hidden: [], turn: 0, tn: 0, aim: false, busy: false, due: null, ends: 0, opts: { bots: true, tough: false, timer: 0 },
+      hidden: [], turn: 0, tn: 0, aim: false, busy: false, due: null, ends: 0, opts: { bots: true, tough: false, timer: 0, bombs: true, dots: true, hints: true },
       ev: [], evn: 0, sec: {}, names: {}, ack: []
     };
     this.seen = {};
@@ -2646,13 +2670,13 @@ class Host {
         const x = 1 + rnd(6), y = 1 + rnd(6);
         this.ev('dice', { s: me, x, y });
         S.busy = true; S.ends = 0;
-        S.due = { at: this.now() + 2300, what: x === y ? 'aim' : 'next' };
+        S.due = { at: this.now() + 2900, what: x === y ? 'aim' : 'next' };
         break;
       }
       case 'fire': if (!myTurn || !S.aim || !inB(a.r, a.c) || !Number.isInteger(a.r) || !Number.isInteger(a.c)) return; this.blast(a.r, a.c); break;
 
       /* Host-only controls */
-      case 'opts': if (!isHost || S.phase !== 'lobby') return; S.opts = { bots: !!a.bots, tough: !!a.tough, timer: [0, 30, 60, 90].includes(a.timer) ? a.timer : 0 }; break;
+      case 'opts': if (!isHost || S.phase !== 'lobby') return; S.opts = { bots: !!a.bots, tough: !!a.tough, timer: [0, 30, 60, 90].includes(a.timer) ? a.timer : 0, bombs: a.bombs !== false, dots: a.dots !== false, hints: a.hints !== false }; break;
       case 'kick': if (!isHost || n < 0 || S.seats[n].pid === S.host || S.phase !== 'lobby') return; S.seats[n] = openSeat(); break;
       case 'bot': if (!isHost || n < 0 || S.phase === 'lobby' || S.seats[n].kind !== 'human') return; this.toBot(n); break;
       case 'start': if (!isHost || S.phase !== 'lobby' || !this.start()) return; break;
@@ -2681,7 +2705,7 @@ class Host {
     S.seats.forEach(s => Object.assign(s, { left: PIECE_IDS.slice(), bombs: 0, out: false, stuck: false, last: null, roll: 0 }));
     S.board = Array(400).fill('.');
     S.hidden = [];
-    while (S.hidden.length < 3) { const k = (3 + rnd(14)) * N + 3 + rnd(14); if (!S.hidden.includes(k)) S.hidden.push(k); }
+    if (S.opts.bombs !== false) while (S.hidden.length < 3) { const k = (3 + rnd(14)) * N + 3 + rnd(14); if (!S.hidden.includes(k)) S.hidden.push(k); }
     S.phase = 'roll'; S.aim = S.busy = false; S.ends = 0;
     S.due = { at: this.now() + 900, what: 'botroll' };
     return true;
@@ -2692,8 +2716,8 @@ class Host {
     S.seats[i].roll = 1 + rnd(6);
     if (inn.some(k => S.seats[k].roll === 0)) return;
     const top = Math.max(...inn.map(k => S.seats[k].roll)), lead = inn.filter(k => S.seats[k].roll === top);
-    if (lead.length > 1) S.due = { at: this.now() + 2200, what: 'tie' };
-    else { S.turn = lead[0]; S.due = { at: this.now() + 3000, what: 'begin' }; }
+    if (lead.length > 1) S.due = { at: this.now() + 3000, what: 'tie' };
+    else { S.turn = lead[0]; S.due = { at: this.now() + 3900, what: 'begin' }; }
   }
 
   place(id, cells) {
@@ -2787,7 +2811,7 @@ class Host {
    WebSockets, so no server of your own is needed. Messages go to every
    relay listed, so the game keeps running if one of them is down.
    ============================================================ */
-const RELAYS = window.BLAST_RELAYS || ['wss://broker.emqx.io:8084/mqtt', 'wss://broker.hivemq.com:8884/mqtt'];
+const RELAYS = window.BLAST_RELAYS || ['wss://broker.emqx.io:8084/mqtt', 'wss://broker.hivemq.com:8884/mqtt', 'wss://mqtt.eclipseprojects.io:443/mqtt'];
 const uid = (n = 10) => Array.from(crypto.getRandomValues(new Uint8Array(n)), b => 'abcdefghijkmnpqrstuvwxyz23456789'[b % 32]).join('');
 
 class Relay { // a minimal MQTT 3.1.1 client: subscribe, publish, reconnect
@@ -2876,6 +2900,7 @@ function tone(f, d = .08, type = 'sine', v = .12, wait = 0) {
 }
 const sfx = {
   tap: () => tone(520, .05, 'triangle', .1), rotate: () => tone(660, .06), flip: () => tone(440, .07, 'square', .06),
+  dice: () => { for (let i = 0; i < 9; i++) tone(230 + rnd(260), .035, 'square', .05, i * i * .013 + .02); },
   place: () => { tone(360, .07, 'triangle', .14); tone(540, .09, 'triangle', .12, .055); },
   bad: () => tone(160, .15, 'sawtooth', .1),
   good: () => { tone(523, .08); tone(659, .08, 'sine', .12, .08); tone(784, .14, 'sine', .12, .16); },
@@ -2901,6 +2926,69 @@ function fxTick() {
 const face = (i, z = 34) => { const c = COLORS[i]; return `<svg width="${z}" height="${z}" viewBox="0 0 40 40" aria-hidden="true"><rect x="4" y="6" width="32" height="30" rx="8" fill="${c ? c.hex : '#64748b'}" stroke="rgba(255,255,255,.45)" stroke-width="2"/><circle cx="15" cy="19" r="3.2" fill="#0f172a"/><circle cx="25" cy="19" r="3.2" fill="#0f172a"/><circle cx="16" cy="18" r="1.1" fill="#fff"/><circle cx="26" cy="18" r="1.1" fill="#fff"/><path d="M14 26Q20 31 26 26" stroke="#0f172a" stroke-width="2.5" fill="none" stroke-linecap="round"/></svg>`; };
 let toastT;
 function toast(i, a, b = '') { $('tface').innerHTML = i < 0 ? '' : face(i); $('t1').textContent = a; $('t2').textContent = b; $('toast').classList.add('show'); clearTimeout(toastT); toastT = setTimeout(() => $('toast').classList.remove('show'), 2400); }
+
+
+/* ---------- 3D dice: one per player, in their color ---------- */
+const PIPS = { 1: [4], 2: [2, 6], 3: [2, 4, 6], 4: [0, 2, 6, 8], 5: [0, 2, 4, 6, 8], 6: [0, 2, 3, 5, 6, 8] };
+const SIDES = { 1: '', 6: 'rotateY(180deg)', 3: 'rotateY(90deg)', 4: 'rotateY(-90deg)', 2: 'rotateX(90deg)', 5: 'rotateX(-90deg)' };
+const SHOW = { 1: [0, 0], 6: [0, 180], 3: [0, -90], 4: [0, 90], 2: [-90, 0], 5: [90, 0] };
+const DIE = [['#8fbcff', '#3b82f6', '#1e4fc0', '#fff', '#dbe7ff'], ['#fff0a3', '#facc15', '#c98a04', '#4a3503', '#1f1600'], ['#ff9d9d', '#ef4444', '#a91d1d', '#fff', '#ffdede'], ['#8df0b2', '#22c55e', '#127a3a', '#fff', '#d9ffe6']];
+function dieHTML(i) {
+  const [hi, c, lo, p1, p2] = DIE[i] || DIE[0];
+  const sides = Object.keys(SIDES).map(n => `<div class="in" style="transform:${SIDES[n]} translateZ(calc(var(--s)*.485))"></div><div class="fc" style="transform:${SIDES[n]} translateZ(calc(var(--s)*.5))">${[0, 1, 2, 3, 4, 5, 6, 7, 8].map(k => `<i class="${PIPS[n].includes(k) ? 'pip' : ''}"></i>`).join('')}</div>`).join('');
+  return `<div class="die" style="--hi:${hi};--c:${c};--lo:${lo};--p1:${p1};--p2:${p2}"><div class="hopper"><div class="tilt"><div class="cube">${sides}</div></div></div></div>`;
+}
+function spin(die, n) {
+  const k = die.k = (die.k || 0) + 2, [x, y] = SHOW[n] || [0, 0];
+  die.querySelector('.cube').style.transform = `rotateX(${x + 360 * k}deg) rotateY(${y + 360 * k}deg)`;
+  die.classList.remove('hop'); void die.offsetWidth; die.classList.add('hop');
+}
+
+/* ---------- Cartoon block characters for reactions ---------- */
+function emoteSVG(m, i) {
+  const [hi, c, lo] = DIE[i] || DIE[0], ink = '#1b2336';
+  const L = (d, w = 5, s = ink) => `<path d="${d}" fill="none" stroke="${s}" stroke-width="${w}" stroke-linecap="round" stroke-linejoin="round"/>`;
+  const limb = d => L(d, 13) + L(d, 7, c), glove = (x, y) => `<circle cx="${x}" cy="${y}" r="8.5" fill="#fff" stroke="${ink}" stroke-width="3.5"/>`;
+  const eye = (x, y, r, px = 0, py = 0, pr = r * .5) => `<circle cx="${x}" cy="${y}" r="${r}" fill="#fff" stroke="${ink}" stroke-width="3"/><circle cx="${x + px}" cy="${y + py}" r="${pr}" fill="${ink}"/><circle cx="${x + px - pr * .35}" cy="${y + py - pr * .4}" r="${pr * .35}" fill="#fff"/>`;
+  const star = (x, y, r, f) => `<path d="M${x} ${y - r}L${x + r * .3} ${y - r * .3}L${x + r} ${y}L${x + r * .3} ${y + r * .3}L${x} ${y + r}L${x - r * .3} ${y + r * .3}L${x - r} ${y}L${x - r * .3} ${y - r * .3}Z" fill="${f}" stroke="${ink}" stroke-width="2.5" stroke-linejoin="round"/>`;
+  const legs = `<path d="M58 124v14M88 124v14" stroke="${ink}" stroke-width="13" stroke-linecap="round"/><path d="M58 124v12M88 124v12" stroke="${c}" stroke-width="7"/><path d="M44 146q0-11 14-11 9 0 9 11zM80 146q0-11 10-11 14 0 14 11z" fill="#fff" stroke="${ink}" stroke-width="3.5" stroke-linejoin="round"/>`;
+  // A toy block with a lit top and a shaded side
+  const body = `<path d="M34 52L48 38H122L108 52Z" fill="${hi}"/><path d="M108 52L122 38V112L108 126Z" fill="${lo}"/><rect x="34" y="52" width="74" height="74" fill="${c}"/><path d="M41 59h26M41 59v18" stroke="${hi}" stroke-width="6" stroke-linecap="round" fill="none"/><path d="M34 52L48 38H122V112L108 126H34ZM34 52H108V126M108 52L122 38" fill="none" stroke="${ink}" stroke-width="4.5" stroke-linejoin="round"/>`;
+  const cheeks = `<ellipse cx="46" cy="98" rx="6" ry="4" fill="#ff7aa8" opacity=".65"/><ellipse cx="97" cy="98" rx="6" ry="4" fill="#ff7aa8" opacity=".65"/>`;
+  const X = (x, y) => L(`M${x - 7} ${y - 7}L${x + 7} ${y + 7}M${x + 7} ${y - 7}L${x - 7} ${y + 7}`, 5);
+  const art = [
+    // Yay: arms up, big grin, confetti
+    () => limb('M36 84Q14 72 14 44') + limb('M112 80Q136 70 138 40') + glove(14, 40) + glove(138, 36) + legs + body + eye(56, 78, 10, 1, -2) + eye(87, 78, 10, 1, -2) + cheeks +
+      `<path d="M52 95H91Q89 117 71 117T52 95Z" fill="#6b1230" stroke="${ink}" stroke-width="4" stroke-linejoin="round"/><path d="M60 110Q71 103 82 110 78 117 71 117T60 110Z" fill="#ff6f91"/>` +
+      star(34, 22, 9, '#facc15') + star(118, 18, 7, '#fff') + `<rect x="66" y="8" width="8" height="8" rx="1.5" fill="#22c55e" transform="rotate(25 70 12)"/><rect x="92" y="22" width="7" height="7" rx="1.5" fill="#f472b6" transform="rotate(-20 95 25)"/><rect x="48" y="26" width="6" height="6" rx="1.5" fill="#60a5fa"/>`,
+    // Haha: eyes squeezed shut, tears, holding its belly
+    () => legs + body + L('M46 72L60 79L46 86') + L('M97 72L83 79L97 86') + `<path d="M48 91H94Q93 119 71 119T48 91Z" fill="#6b1230" stroke="${ink}" stroke-width="4" stroke-linejoin="round"/><path d="M53 93H89V99H53Z" fill="#fff"/><path d="M58 112Q71 102 84 112 79 119 71 119T58 112Z" fill="#ff6f91"/>` +
+      `<path d="M30 74Q16 84 22 92T36 86ZM112 72Q128 80 124 90T110 86Z" fill="#7dd3fc" stroke="${ink}" stroke-width="3" stroke-linejoin="round"/>` + limb('M34 104Q18 116 42 121') + limb('M112 102Q130 116 102 122') + glove(46, 121) + glove(98, 122),
+    // Whoa: huge eyes, round mouth, hands on cheeks
+    () => legs + body + eye(54, 73, 14, 0, 0, 5) + eye(89, 73, 14, 0, 0, 5) + L('M42 52Q50 45 59 50', 4.5) + L('M84 50Q92 45 101 52', 4.5) + `<ellipse cx="71" cy="106" rx="10" ry="13" fill="#6b1230" stroke="${ink}" stroke-width="4"/>` + limb('M34 116Q16 116 32 101') + limb('M112 114Q130 112 112 100') + glove(37, 100) + glove(106, 100) + L('M66 26V10M42 28L34 14M94 26L102 12', 5, '#facc15'),
+    // Grr: angry brows, clenched teeth, steam
+    () => limb('M36 100Q14 98 18 120') + limb('M112 98Q134 96 130 118') + glove(19, 121) + glove(130, 119) + legs + body + `<rect x="34" y="52" width="74" height="28" fill="#dc2626" opacity=".28"/>` + eye(55, 82, 10, 3, 1) + eye(88, 82, 10, -3, 1) + L('M40 64L65 76', 7) + L('M103 64L78 76', 7) +
+      `<rect x="50" y="100" width="43" height="16" rx="5" fill="#fff" stroke="${ink}" stroke-width="4"/>` + L('M61 100V116M71.5 100V116M82 100V116', 3) + [[24, 34], [132, 28]].map(([x, y]) => `<path d="M${x - 11} ${y + 4}a8 8 0 0 1 4-13 9 9 0 0 1 16 1 7 7 0 0 1 1 13z" fill="#fff" stroke="${ink}" stroke-width="3" stroke-linejoin="round"/>`).join(''),
+    // Cool: shades, smirk, thumbs up
+    () => limb('M36 100Q18 106 30 118') + glove(33, 118) + legs + body + `<path d="M38 68H104V74Q103 90 90 90 77 90 74 77H68Q65 90 52 90 39 90 38 74Z" fill="${ink}" stroke="${ink}" stroke-width="4" stroke-linejoin="round"/><path d="M45 74L55 74 48 84ZM80 74L90 74 83 84Z" fill="#fff" opacity=".6"/>` + L('M57 104Q75 114 90 99', 5) + limb('M112 104Q134 106 134 88') +
+      `<path d="M128 74Q126 58 133 57T139 70H146Q150 71 149 76L147 87Q146 91 141 91H128Q124 91 124 86V78Q124 74 128 74Z" fill="#fff" stroke="${ink}" stroke-width="3.5" stroke-linejoin="round"/>` + star(22, 60, 9, '#facc15') + star(30, 34, 6, '#fff'),
+    // Oof: X eyes, tongue out, bandage, stars circling
+    () => limb('M36 102Q16 108 14 128') + limb('M112 100Q134 106 134 126') + glove(14, 130) + glove(134, 128) + legs + body + X(55, 80) + X(88, 80) + L('M50 106Q58 98 66 105T82 104 94 103', 5) + `<path d="M74 106Q74 123 83 122T89 105Z" fill="#ff6f91" stroke="${ink}" stroke-width="3.5" stroke-linejoin="round"/><g transform="rotate(-24 92 60)"><rect x="78" y="55" width="28" height="11" rx="5" fill="#ffe0b8" stroke="${ink}" stroke-width="3"/><path d="M89 58v5M94 58v5" stroke="#c98f55" stroke-width="2.5"/></g><ellipse cx="76" cy="22" rx="46" ry="11" fill="none" stroke="#fff" stroke-width="3" stroke-dasharray="5 7" opacity=".8"/>` + star(34, 18, 10, '#facc15') + star(78, 32, 9, '#facc15') + star(118, 16, 10, '#facc15')
+  ];
+  return `<svg viewBox="0 0 152 152" aria-hidden="true"><g>${(art[m] || art[0])()}</g></svg>`;
+}
+function popEmote(seat, m, who) { // appears over the board by that player's corner
+  if (!EMOTES[m]) return;
+  const r = $('bwrap').getBoundingClientRect(), [y, x] = COLORS[seat].corner, d = document.createElement('div');
+  d.className = 'epop m' + (+m);
+  d.innerHTML = `${emoteSVG(m, seat)}<b></b>`;
+  d.lastChild.textContent = `${who}: ${EMOTES[m]}`;
+  d.style.left = Math.max(82, Math.min(innerWidth - 82, r.left + r.width * (x ? .76 : .24))) + 'px';
+  d.style.top = r.top + r.height * (y ? .72 : .28) + 'px';
+  document.querySelectorAll(`.epop[data-s="${seat}"]`).forEach(q => q.remove());
+  d.dataset.s = seat;
+  document.body.append(d); sfx.emote(); setTimeout(() => d.remove(), 2600);
+}
 
 /* modal(title, bodyHTML, [[label, class, fn], ...]) returns a close function */
 function modal(title, html, btns) {
@@ -2989,7 +3077,7 @@ function take(s) {
   if (G && s.v <= G.v) return;
   const old = G, int = x => Number.isInteger(x) ? x : 0;
   s.v = int(s.v); s.tn = int(s.tn); s.turn = int(s.turn) & 3; s.watch = int(s.watch); s.buried = int(s.buried);
-  s.opts = s.opts || {}; s.ev = Array.isArray(s.ev) ? s.ev : []; s.ack = Array.isArray(s.ack) ? s.ack : [];
+  s.opts = { ...(s.opts || {}) }; for (const k of ['bombs', 'dots', 'hints']) s.opts[k] = s.opts[k] !== false; s.ev = Array.isArray(s.ev) ? s.ev : []; s.ack = Array.isArray(s.ack) ? s.ack : [];
   s.seats = s.seats.map(x => ({ kind: ['human', 'bot', 'empty'].includes(x.kind) ? x.kind : 'open', pid: x.pid, name: String(x.name || '').slice(0, 14), left: (Array.isArray(x.left) ? x.left : []).filter(id => PIECES[id]), bombs: int(x.bombs), out: !!x.out, stuck: !!x.stuck, last: x.last, roll: int(x.roll), wins: int(x.wins), on: !!x.on }));
   s.b = s.board.split('');
   s.me = s.seats.findIndex(x => x.pid === me.pid);
@@ -3013,10 +3101,10 @@ function showEvent(e) {
   const r = $('bwrap').getBoundingClientRect(), xy = (y, x) => [r.left + (x + .5) / 20 * r.width, r.top + (y + .5) / 20 * r.height];
   if (e.k === 'place' && Array.isArray(e.cells)) { last = e.cells.map(String); sfx.place(); }
   if (e.k === 'found') { sfx.good(); toast(e.s, `${who} found a 💣 bomb!`, 'It can clear a 3×3 area on a later turn.'); burst(...xy(9.5, 9.5), ['#facc15', '#f97316', '#ef4444']); }
-  if (e.k === 'pass') toast(e.s, `${who} is done`, 'No more turns this game.');
+  if (e.k === 'pass') toast(e.s, `${who} is done`, 'No more turns this round.');
   if (e.k === 'done') { sfx.good(); toast(e.s, `${who} placed every piece!`); }
   if (e.k === 'timeout') toast(e.s, `${who} ran out of time`, 'Turn skipped.');
-  if (e.k === 'emote') { sfx.emote(); toast(e.s, who, EMOTES[e.m] || ''); }
+  if (e.k === 'emote') { sfx.emote(); popEmote(e.s, e.m, who); }
   if (e.k === 'blast') {
     last = []; sfx.boom(); buzz(200);
     $('bwrap').classList.remove('shake'); void $('bwrap').offsetWidth; $('bwrap').classList.add('shake');
@@ -3027,24 +3115,26 @@ function showEvent(e) {
     busyDice = true;
     const x = +e.x, y = +e.y, d = document.createElement('div');
     d.className = 'back';
-    d.innerHTML = `<div class="modal"><h3>${esc(who)} rolls for doubles</h3><div class="pair"><div class="die rolling">?</div><div class="die rolling">?</div></div><p class="mut">&nbsp;</p></div>`;
-    $('modals').append(d); sfx.rotate();
-    const dice = d.querySelectorAll('.die'), iv = setInterval(() => dice.forEach(q => { q.textContent = 1 + rnd(6); }), 70);
-    setTimeout(() => { clearInterval(iv); dice.forEach((q, i) => { q.classList.remove('rolling'); q.textContent = i ? y : x; }); d.querySelector('p').textContent = x === y ? '🎯 Doubles! Pick any target.' : 'No doubles. Turn lost, bomb kept.'; x === y ? sfx.good() : sfx.bad(); }, 800);
-    setTimeout(() => { d.remove(); busyDice = false; render(); }, 2250);
+    d.innerHTML = `<div class="modal"><h3>${esc(who)} rolls for doubles</h3><div class="pair" style="--big:108px">${dieHTML(e.s)}${dieHTML(e.s)}</div><p style="font-weight:800;margin:0">&nbsp;</p></div>`;
+    $('modals').append(d); sfx.dice();
+    const dice = [...d.querySelectorAll('.die')]; dice.forEach(q => q.style.setProperty('--s', '108px'));
+    requestAnimationFrame(() => requestAnimationFrame(() => { spin(dice[0], x); setTimeout(() => spin(dice[1], y), 110); }));
+    setTimeout(() => { d.querySelector('p').textContent = x === y ? `Double ${x}s! Pick any target.` : `${x} and ${y}. No doubles, so the turn is lost but the bomb is kept.`; x === y ? sfx.good() : sfx.bad(); }, 1450);
+    setTimeout(() => { d.remove(); busyDice = false; render(); }, 2850);
   }
   if (e.k === 'over') { sfx.good(); setTimeout(() => burst(innerWidth / 2, innerHeight * .3, COLORS.map(c => c.hex), 80), 200); }
 }
 
 /* ---------- Drawing ---------- */
 let ok4me = [], dots = [], last = [], sel = null, aim = null, peek = false; // sel: {id, shape, r, c}
+let light = LS('light') !== false;  // board look, chosen per phone in Menu
 const myTurn = () => G && G.phase === 'play' && G.me === G.turn && !G.busy && !busyDice;
 const selCells = () => sel ? sel.shape.map(([r, c]) => [r + sel.r, c + sel.c]) : [];
 function clampSel() { const h = Math.max(...sel.shape.map(x => x[0])), w = Math.max(...sel.shape.map(x => x[1])); sel.r = Math.max(0, Math.min(19 - h, sel.r)); sel.c = Math.max(0, Math.min(19 - w, sel.c)); }
 
 const cv = $('board'), cx = cv.getContext('2d');
 function mark(i, x, y, z) { // small shape per color, so colors aren't the only way to tell players apart
-  cx.fillStyle = 'rgba(15,23,42,.32)'; cx.beginPath();
+  cx.fillStyle = 'rgba(15,23,42,.38)'; cx.beginPath();
   const m = z / 2, q = z * .17;
   if (i === 0) cx.arc(x + m, y + m, q, 0, 7);
   else if (i === 1) { cx.rect(x + m - q * 1.2, y + m - q * .4, q * 2.4, q * .8); cx.rect(x + m - q * .4, y + m - q * 1.2, q * .8, q * 2.4); }
@@ -3052,38 +3142,64 @@ function mark(i, x, y, z) { // small shape per color, so colors aren't the only 
   else cx.rect(x + m - q * .85, y + m - q * .85, q * 1.7, q * 1.7);
   cx.fill();
 }
-function drawBlock(i, x, y, z, a = 1) {
-  const g = Math.max(.5, z * .03), t = z * .13; cx.globalAlpha = a;
-  cx.fillStyle = COLORS[i].hex; cx.fillRect(x + g, y + g, z - 2 * g, z - 2 * g);
-  cx.fillStyle = 'rgba(255,255,255,.38)'; cx.fillRect(x + g, y + g, z - 2 * g, t);
-  cx.fillStyle = COLORS[i].dark; cx.fillRect(x + g, y + z - g - t, z - 2 * g, t);
-  mark(i, x, y, z); cx.globalAlpha = 1;
+/* Outline around a group of squares, skipping the edges they share. */
+function outline(cells, z, w, color) {
+  const has = new Set(cells.map(String)), h = w / 2;
+  cx.strokeStyle = color; cx.lineWidth = w; cx.lineCap = 'square'; cx.beginPath();
+  for (const [r, c] of cells) {
+    const x = c * z, y = r * z;
+    if (!has.has(`${r - 1},${c}`)) { cx.moveTo(x + h, y + h); cx.lineTo(x + z - h, y + h); }
+    if (!has.has(`${r + 1},${c}`)) { cx.moveTo(x + h, y + z - h); cx.lineTo(x + z - h, y + z - h); }
+    if (!has.has(`${r},${c - 1}`)) { cx.moveTo(x + h, y + h); cx.lineTo(x + h, y + z - h); }
+    if (!has.has(`${r},${c + 1}`)) { cx.moveTo(x + z - h, y + h); cx.lineTo(x + z - h, y + z - h); }
+  }
+  cx.stroke();
 }
+/* One color's squares, drawn as solid pieces: the same color never touches edge to edge. */
+function drawPieces(i, cells, z) {
+  for (const [r, c] of cells) {
+    const x = c * z, y = r * z;
+    cx.fillStyle = COLORS[i].hex; cx.fillRect(x, y, z, z);
+    cx.fillStyle = 'rgba(255,255,255,.3)'; cx.fillRect(x + z * .16, y + z * .14, z * .68, z * .13);
+    cx.strokeStyle = 'rgba(15,23,42,.2)'; cx.lineWidth = Math.max(1, z * .04); cx.strokeRect(x, y, z, z);
+    mark(i, x, y, z);
+  }
+  outline(cells, z, z * .13, light ? COLORS[i].ink : COLORS[i].dark);
+}
+COLORS.forEach((c, i) => { c.ink = ['#123a94', '#7a5200', '#7f1414', '#0c5227'][i]; });
 function draw() {
   if (!G || !cv.clientWidth) return;
   const dpr = Math.min(3, devicePixelRatio || 1), W = Math.round(cv.clientWidth * dpr);
   if (cv.width !== W) cv.width = cv.height = W;
-  const z = W / 20;
-  cx.fillStyle = '#0b1220'; cx.fillRect(0, 0, W, W);
+  const z = W / 20, T = light ? { a: '#f4f6fa', b: '#e6ebf3', line: '#b9c4d4', bold: '#8492a8', ink: '#0f172a' } : { a: '#1d2a42', b: '#233251', line: '#3a4a69', bold: '#6479a0', ink: '#fff' };
+  const own = [[], [], [], []];
   for (let r = 0; r < 20; r++) for (let c = 0; c < 20; c++) {
     const ch = G.b[r * 20 + c], x = c * z, y = r * z;
-    if (isBlock(ch)) { drawBlock(+ch, x, y, z); continue; }
-    cx.fillStyle = '#18243a'; cx.fillRect(x + .5, y + .5, z - 1, z - 1);
-    if (ch === 'x') { const g = cx.createRadialGradient(x + z / 2, y + z / 2, z * .1, x + z / 2, y + z / 2, z * .6); g.addColorStop(0, '#475569'); g.addColorStop(1, '#0f172a'); cx.fillStyle = g; cx.fillRect(x + .5, y + .5, z - 1, z - 1); }
+    if (isBlock(ch)) { own[+ch].push([r, c]); continue; }
+    cx.fillStyle = ((r / 5 | 0) + (c / 5 | 0)) % 2 ? T.b : T.a; cx.fillRect(x, y, z + 1, z + 1);
+    if (ch === 'x') { const g = cx.createRadialGradient(x + z / 2, y + z / 2, z * .08, x + z / 2, y + z / 2, z * .62); g.addColorStop(0, '#3f3a3a'); g.addColorStop(.7, light ? '#a39a92' : '#141a26'); g.addColorStop(1, light ? '#d9d5d0' : '#0b0f18'); cx.fillStyle = g; cx.fillRect(x, y, z, z); }
   }
-  COLORS.forEach((k, i) => { const [r, c] = k.corner; if (!isBlock(G.b[r * 20 + c]) && G.seats[i].kind !== 'empty') { cx.fillStyle = k.hex; cx.beginPath(); cx.arc((c + .5) * z, (r + .5) * z, z * .26, 0, 7); cx.fill(); } });
-  if (G.me >= 0 && !G.aim) { cx.fillStyle = COLORS[G.me].hex; cx.globalAlpha = .6; for (const [r, c] of dots) { cx.beginPath(); cx.arc((c + .5) * z, (r + .5) * z, z * .15, 0, 7); cx.fill(); } cx.globalAlpha = 1; }
-  cx.lineWidth = z * .1; cx.strokeStyle = '#fff';
-  for (const k of last) { const [r, c] = k.split(',').map(Number); cx.globalAlpha = .75; cx.strokeRect(c * z + z * .09, r * z + z * .09, z * .82, z * .82); cx.globalAlpha = 1; }
+  for (let k = 0; k <= 20; k++) { // heavier line every 5 squares
+    const p = Math.min(W - .5, Math.max(.5, Math.round(k * z))), big = k % 5 === 0;
+    cx.strokeStyle = big ? T.bold : T.line; cx.lineWidth = Math.max(1, z * (big ? .07 : .035));
+    cx.beginPath(); cx.moveTo(p, 0); cx.lineTo(p, W); cx.moveTo(0, p); cx.lineTo(W, p); cx.stroke();
+  }
+  COLORS.forEach((k, i) => { const [r, c] = k.corner; if (!isBlock(G.b[r * 20 + c]) && G.seats[i].kind !== 'empty') { cx.globalAlpha = .4; cx.fillStyle = k.hex; cx.fillRect(c * z, r * z, z, z); cx.globalAlpha = 1; cx.beginPath(); cx.arc((c + .5) * z, (r + .5) * z, z * .3, 0, 7); cx.fill(); cx.strokeStyle = k.ink; cx.lineWidth = z * .07; cx.stroke(); } });
+  own.forEach((cells, i) => cells.length && drawPieces(i, cells, z));
+  if (G.me >= 0 && !G.aim && G.opts.dots) for (const [r, c] of dots) { cx.fillStyle = COLORS[G.me].hex; cx.strokeStyle = light ? COLORS[G.me].ink : '#fff'; cx.lineWidth = z * .05; cx.beginPath(); cx.arc((c + .5) * z, (r + .5) * z, z * .16, 0, 7); cx.fill(); cx.stroke(); }
+  if (last.length) { const l = last.map(k => k.split(',').map(Number)).filter(([r, c]) => isBlock(G.b[r * 20 + c])); outline(l, z, z * .2, '#0f172a'); outline(l, z, z * .1, '#fff'); }
   if (sel && G.phase === 'play') {
     const cells = selCells(), good = checkMove(G.b, G.me, cells).ok;
-    for (const [r, c] of cells) {
-      if (good) drawBlock(G.me, c * z, r * z, z); else { cx.fillStyle = 'rgba(239,68,68,.6)'; cx.fillRect(c * z, r * z, z, z); }
-      cx.strokeStyle = good ? '#fff' : '#fecaca'; cx.lineWidth = z * .09; cx.strokeRect(c * z + 1, r * z + 1, z - 2, z - 2);
+    if (good) { drawPieces(G.me, cells, z); outline(cells, z, z * .22, '#0f172a'); outline(cells, z, z * .1, '#fff'); }
+    else {
+      cx.globalAlpha = .62; for (const [r, c] of cells) { cx.fillStyle = COLORS[G.me].hex; cx.fillRect(c * z, r * z, z, z); } cx.globalAlpha = 1;
+      cx.strokeStyle = '#b91c1c'; cx.lineWidth = z * .13; cx.lineCap = 'round';
+      for (const [r, c] of cells) { cx.beginPath(); cx.moveTo((c + .3) * z, (r + .3) * z); cx.lineTo((c + .7) * z, (r + .7) * z); cx.moveTo((c + .7) * z, (r + .3) * z); cx.lineTo((c + .3) * z, (r + .7) * z); cx.stroke(); }
+      outline(cells, z, z * .16, '#b91c1c');
     }
   }
   if (aim && G.aim && myTurn()) {
-    cx.fillStyle = 'rgba(249,115,22,.55)'; cx.strokeStyle = '#fde047'; cx.lineWidth = z * .14;
+    cx.fillStyle = 'rgba(234,88,12,.5)'; cx.strokeStyle = '#c2410c'; cx.lineWidth = z * .18;
     const r = Math.max(0, aim[0] - 1), c = Math.max(0, aim[1] - 1), r2 = Math.min(20, aim[0] + 2), c2 = Math.min(20, aim[1] + 2);
     cx.fillRect(c * z, r * z, (c2 - c) * z, (r2 - r) * z); cx.strokeRect(c * z, r * z, (c2 - c) * z, (r2 - r) * z);
   }
@@ -3137,14 +3253,29 @@ function renderLobby() {
   $('opts').hidden = $('startBtn').hidden = !host;
   const n = G.seats.filter(s => s.kind === 'human').length;
   $('startBtn').disabled = !G.opts.bots && n < 2;
+  const o = G.opts, trad = !o.bombs && !o.dots && !o.hints;
+  $('oBombs').checked = o.bombs; $('oDots').checked = o.dots; $('oHints').checked = o.hints;
+  $('classicBtn').textContent = trad ? 'Switch to Blast rules' : 'Switch to traditional rules'; $('classicBtn').dataset.on = trad ? 1 : '';
   $('oBots').checked = !!G.opts.bots; $('oTough').value = G.opts.tough ? '1' : '0'; $('oTimer').value = String(G.opts.timer || 0);
-  $('waitTxt').textContent = host ? (!G.opts.bots && n < 2 ? 'You need at least 2 players, or turn bots on.' : '') : 'Waiting for the host to start the game.';
+  $('waitTxt').textContent = host ? (!G.opts.bots && n < 2 ? 'You need at least 2 players, or turn bots on.' : '') : `Waiting for the host to start. ${trad ? 'Traditional rules' : `Bombs ${o.bombs ? 'on' : 'off'}, corner hints ${o.dots ? 'on' : 'off'}`}.`;
 }
+let diceKey = '', settle = 0;
 function renderRoll() {
-  const inn = G.seats.map((s, i) => i).filter(i => G.seats[i].kind !== 'open' && G.seats[i].kind !== 'empty');
-  const done = inn.every(i => G.seats[i].roll !== 0), top = Math.max(...inn.map(i => G.seats[i].roll)), lead = inn.filter(i => G.seats[i].roll === top);
+  const inn = G.seats.map((s, i) => i).filter(i => G.seats[i].kind !== 'open' && G.seats[i].kind !== 'empty'), key = code + inn.map(i => i + G.seats[i].name).join();
+  if (key !== diceKey) { diceKey = key; $('dice').innerHTML = inn.map(i => `<div class="dcard" data-i="${i}"><span>${esc(G.seats[i].name)}</span>${dieHTML(i)}<div class="res"></div></div>`).join(''); }
+  // Dice stay on the page between updates so each one can finish tumbling.
+  for (const el of $('dice').children) {
+    const v = G.seats[el.dataset.i].roll, die = el.querySelector('.die');
+    if (el.dataset.v === String(v)) continue;
+    const fresh = el.dataset.v === '0';
+    el.dataset.v = v;
+    die.classList.toggle('idle', v === 0); el.classList.toggle('out', v < 0);
+    if (v > 0) { spin(die, v); if (fresh) { sfx.dice(); settle = Date.now() + 1300; setTimeout(render, 1330); } }
+  }
+  const all = inn.every(i => G.seats[i].roll !== 0), done = all && Date.now() >= settle;
+  const top = Math.max(...inn.map(i => G.seats[i].roll)), lead = inn.filter(i => G.seats[i].roll === top);
   $('rollTxt').textContent = !done ? 'Highest roll starts. Play then goes clockwise around the board.' : lead.length > 1 ? 'Tie! Those players roll again.' : `${G.seats[lead[0]].name} rolled a ${top} and goes first!`;
-  $('dice').innerHTML = inn.map(i => { const s = G.seats[i]; return `<div class="dcard${done && lead.length === 1 && lead[0] === i ? ' win' : ''}${s.roll < 0 ? ' out' : ''}">${face(i, 36)}<span>${esc(s.name)}</span><div class="die${s.roll ? '' : ' rolling'}">${s.roll > 0 ? s.roll : s.roll < 0 ? '–' : '?'}</div></div>`; }).join('');
+  for (const el of $('dice').children) { const v = G.seats[el.dataset.i].roll; el.classList.toggle('win', done && lead.length === 1 && lead[0] === +el.dataset.i); el.querySelector('.res').textContent = v > 0 && Date.now() >= settle ? v : ''; }
   $('rollBtn').hidden = !(G.me >= 0 && G.seats[G.me].roll === 0);
   $('rollAllBtn').hidden = !(host && inn.some(i => i !== G.me && G.seats[i].kind === 'human' && G.seats[i].roll === 0));
 }
@@ -3163,7 +3294,9 @@ function renderGame() {
   else if (mine) h = 'Your turn! Drag a piece onto the board, or tap one.';
   else h = `${cur.name}'s turn${playing ? '. You can line up your next move.' : ''}`;
   $('hint').textContent = h;
-  $('rotBtn').disabled = $('flipBtn').disabled = !sel; $('hintBtn').disabled = !ok4me.length || G.aim && mine;
+  $('rotBtn').disabled = $('flipBtn').disabled = !sel; $('hintBtn').hidden = !G.opts.hints; $('bombBtn').hidden = !G.opts.bombs;
+  $('ctrl').style.gridTemplateColumns = `repeat(${2 + G.opts.hints + G.opts.bombs},1fr) 1.7fr`;
+  $('hintBtn').disabled = !ok4me.length || G.aim && mine;
   $('bombBtn').disabled = !mine || G.aim || !(my && my.bombs);
   const pb = $('placeBtn'); pb.textContent = mine && G.aim ? '💥 Fire' : '✔ Place'; pb.disabled = !!outbox || !mine || (G.aim ? !aim : !(chk && chk.ok)); $('passBtn').disabled = !mine || G.aim;
   if (my) {
@@ -3255,7 +3388,7 @@ $('bombBtn').onclick = () => modal('💣 Use a bomb', '<p class="mut">This uses 
   ['🎲 Blast a random spot', 'boom', () => send({ t: 'blast' })],
   ['🎯 Roll doubles to aim it', '', () => send({ t: 'doubles' })],
   ['Cancel', 'plain']]);
-$('emoteBtn').onclick = () => { const close = modal('React', `<div class="emotes">${EMOTES.map((m, i) => `<button data-m="${i}">${m}</button>`).join('')}</div>`, [['Close', 'plain']]); $('modals').lastChild.onclick = e => { const b = e.target.closest('[data-m]'); if (b) { send({ t: 'emote', m: +b.dataset.m }); close(); } }; };
+$('emoteBtn').onclick = () => { const close = modal('React', `<div class="emotes">${EMOTES.map((m, i) => `<button data-m="${i}">${emoteSVG(i, G.me)}${m}</button>`).join('')}</div>`, [['Close', 'plain']]); $('modals').lastChild.onclick = e => { const b = e.target.closest('[data-m]'); if (b) { send({ t: 'emote', m: +b.dataset.m }); close(); } }; };
 
 /* ---------- Buttons outside the board ---------- */
 const myName = () => ($('name').value.trim() || 'Player').slice(0, 14);
@@ -3268,9 +3401,11 @@ $('code').onkeydown = $('name').onkeydown = e => { if (e.key === 'Enter') { e.ta
 $('resumeBtn').onclick = () => { const s = LS('host'); if (s) startHosting(s.S); };
 $('netBtn').onclick = () => { if (!G) goHome(); else send({ t: 'bot', n: G.turn }); };
 $('seats').onclick = e => { const b = e.target.closest('button'); if (!b) return; sfx.tap(); if (b.dataset.sit) send({ t: 'sit', n: +b.dataset.sit }); else if (b.dataset.kick) send({ t: 'kick', n: +b.dataset.kick }); else send({ t: 'stand' }); };
-$('oBots').onchange = $('oTough').onchange = $('oTimer').onchange = () => send({ t: 'opts', bots: $('oBots').checked, tough: $('oTough').value === '1', timer: +$('oTimer').value });
+const sendOpts = (x = {}) => send({ t: 'opts', bots: $('oBots').checked, tough: $('oTough').value === '1', timer: +$('oTimer').value, bombs: $('oBombs').checked, dots: $('oDots').checked, hints: $('oHints').checked, ...x });
+['oBots', 'oTough', 'oTimer', 'oBombs', 'oDots', 'oHints'].forEach(id => { $(id).onchange = () => sendOpts(); });
+$('classicBtn').onclick = () => { sfx.tap(); const v = !!$('classicBtn').dataset.on; sendOpts({ bombs: v, dots: v, hints: v }); };
 $('startBtn').onclick = () => { sfx.tap(); send({ t: 'start' }); };
-$('rollBtn').onclick = () => { sfx.rotate(); $('rollBtn').hidden = true; send({ t: 'roll' }); };
+$('rollBtn').onclick = () => { $('rollBtn').hidden = true; send({ t: 'roll' }); };
 $('rollAllBtn').onclick = () => send({ t: 'rollall' });
 $('againBtn').onclick = () => { sfx.tap(); send({ t: 'lobby' }); };
 $('peekBtn').onclick = () => { peek = true; render(); };
@@ -3282,11 +3417,12 @@ $('shareBtn').onclick = async () => {
 const setMute = () => { $('muteBtn').textContent = soundOn ? '🔊' : '🔇'; };
 $('muteBtn').onclick = () => { soundOn = !soundOn; LS('mute', !soundOn); setMute(); sfx.tap(); };
 setMute();
-$('helpBtn').onclick = () => modal('How to play', `<ul><li>Your first piece covers your corner dot.</li><li>Each new piece must touch your own color <b>corner to corner</b>, never edge to edge. Small dots show where you can connect.</li><li>Drag a piece from the tray. Drag it on the board to move it, tap it to rotate.</li><li>Faded pieces don't fit anywhere right now.</li><li>Three 💣 bombs are buried on the board. Cover one to pick it up, then use it on a later turn to clear a 3×3 area.</li><li>If you're blocked you're skipped, and you're back in if a blast opens space.</li><li>Fewest squares left wins. Placing everything scores +15, or +20 if the single square went last.</li></ul>`, [['Got it', 'go']]);
+$('helpBtn').onclick = () => modal('How to play', `<ul><li>Your first piece covers your corner dot.</li><li>Each new piece must touch your own color <b>corner to corner</b>, never edge to edge.${!G || G.opts.dots ? ' Small dots show where you can connect.' : ''}</li><li>Drag a piece from the tray. Drag it on the board to move it, tap it to rotate.</li><li>Faded pieces don't fit anywhere right now.</li>${!G || G.opts.bombs ? '<li>Three 💣 bombs are buried on the board. Cover one to pick it up, then use it on a later turn to clear a 3×3 area.</li><li>If you\'re blocked you\'re skipped, and you\'re back in if a blast opens space.</li>' : '<li>If none of your pieces fit, your turns are skipped.</li>'}<li>Fewest squares left wins. Placing everything scores +15, or +20 if the single square went last.</li></ul>`, [['Got it', 'go']]);
 $('menuBtn').onclick = () => {
   const b = [];
   if (peek) b.push(['Back to scores', 'go', () => { peek = false; render(); }]);
   if (host && G && G.phase !== 'lobby') b.push(['Back to lobby', '', () => modal('Stop this round?', '<p class="mut">Everyone returns to the lobby.</p>', [['Back to lobby', 'boom', () => send({ t: 'lobby' })], ['Cancel', 'plain']])]);
+  b.push([light ? 'Use the dark board' : 'Use the light board', 'plain', () => { light = !light; LS('light', light); render(); }]);
   b.push([host ? 'Close the room' : 'Leave the game', 'boom', () => modal(host ? 'Close the room?' : 'Leave the game?', `<p class="mut">${host ? 'This ends the game for everyone.' : 'A bot takes your seat if a round is on.'}</p>`, [['Yes', 'boom', () => { if (host) LS('host', null); else raw({ t: 'leave' }); setTimeout(goHome, 150); }], ['Cancel', 'plain']])]);
   b.push(['Close menu', 'plain']);
   modal('Room ' + code, '', b);
