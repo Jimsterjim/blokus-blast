@@ -2811,11 +2811,12 @@ class Host {
    WebSockets, so no server of your own is needed. Messages go to every
    relay listed, so the game keeps running if one of them is down.
    ============================================================ */
-const RELAYS = window.BLAST_RELAYS || ['wss://broker.emqx.io:8084/mqtt', 'wss://broker.hivemq.com:8884/mqtt', 'wss://mqtt.eclipseprojects.io:443/mqtt'];
+const RELAYS = window.BLAST_RELAYS || ['wss://broker.emqx.io:8084/mqtt', 'wss://broker.hivemq.com:8884/mqtt', 'wss://test.mosquitto.org/mqtt', 'wss://public:public@public.cloud.shiftr.io/mqtt'];
 const uid = (n = 10) => Array.from(crypto.getRandomValues(new Uint8Array(n)), b => 'abcdefghijkmnpqrstuvwxyz23456789'[b % 32]).join('');
 
 class Relay { // a minimal MQTT 3.1.1 client: subscribe, publish, reconnect
-  constructor(url, topics, onMsg, onState) { Object.assign(this, { url, topics, onMsg, onState, ok: false, tries: 0, dead: false }); this.open(); }
+  constructor(url, topics, onMsg, onState) { const login = url.match(/\/\/(.+):(.+)@/); // user:password@ is optional
+    Object.assign(this, { url: url.replace(/\/\/.+@/, '//'), login, topics, onMsg, onState, ok: false, tries: 0, dead: false }); this.open(); }
   static str(s) { const b = new TextEncoder().encode(s); return [b.length >> 8, b.length & 255, ...b]; }
   static packet(type, body) { const h = [type]; let n = body.length; do { let d = n % 128; n = Math.floor(n / 128); if (n) d |= 128; h.push(d); } while (n); const o = new Uint8Array(h.length + body.length); o.set(h); o.set(body, h.length); return o; }
   open() {
@@ -2826,7 +2827,7 @@ class Relay { // a minimal MQTT 3.1.1 client: subscribe, publish, reconnect
     ws.binaryType = 'arraybuffer';
     this.buf = new Uint8Array(0);
     this.last = Date.now();
-    ws.onopen = () => ws.send(Relay.packet(0x10, [...Relay.str('MQTT'), 4, 2, 0, 45, ...Relay.str('blast' + uid(14))]));
+    ws.onopen = () => ws.send(Relay.packet(0x10, [...Relay.str('MQTT'), 4, this.login ? 194 : 2, 0, 45, ...Relay.str('blast' + uid(14)), ...(this.login ? [...Relay.str(this.login[1]), ...Relay.str(this.login[2])] : [])]));
     ws.onmessage = e => { if (ws === this.ws) { this.last = Date.now(); this.feed(new Uint8Array(e.data)); } };
     ws.onclose = () => { if (ws === this.ws) this.retry(); };
     clearInterval(this.kt);
