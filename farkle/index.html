@@ -1,0 +1,97 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, interactive-widget=resizes-content">
+<title>Farkle Table</title>
+<meta name="description" content="A push-your-luck dice game for up to five people, each on their own phone. No app or account needed.">
+<meta name="theme-color" content="#3a0a14">
+<meta property="og:title" content="Come play Farkle">
+<meta property="og:description" content="Up to five players, each on their own phone. Tap to join the table.">
+<meta name="robots" content="noindex">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" href="icon.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" href="icon-192.png">
+<link rel="preload" href="fonts/shrikhand.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="style.css?v=1">
+</head>
+<body data-view="home">
+
+<main id="home" class="view">
+  <div class="homegrid">
+    <div class="hero">
+      <h1>Farkle</h1>
+      <div id="heroSlot" class="slot"></div>
+      <p id="heroTxt" class="herotxt">Tap the dice to try a roll</p>
+    </div>
+    <div class="door">
+      <button id="rejoin" class="btn butter" hidden></button>
+      <label for="name">Your name</label>
+      <input id="name" maxlength="12" autocomplete="nickname" autocapitalize="words" placeholder="First name or nickname">
+      <div id="joinLinked" hidden><button id="bJoinLink" class="btn butter"></button></div>
+      <button id="bHost" class="btn butter">Start a table</button>
+      <form id="joinForm" class="joinrow">
+        <input id="codeIn" maxlength="5" autocomplete="off" autocapitalize="characters" spellcheck="false" placeholder="Room code" aria-label="Room code">
+        <button class="btn bone" type="submit">Join</button>
+      </form>
+      <div class="two"><button id="bBook" class="btn plain">Record book</button><button id="bHelp" class="btn plain">How to play</button></div>
+      <p class="fine">Up to five players, each on their own phone. No app or account.</p>
+    </div>
+  </div>
+</main>
+
+<main id="lobby" class="view">
+  <header class="bar"><button class="ic" id="lbBack" aria-label="Leave the table"></button><b>Your table</b><button class="ic" id="lbMenu" aria-label="Menu"></button></header>
+  <div class="lobgrid">
+    <div class="col"><section class="invite">
+      <div id="qr" aria-hidden="true"></div>
+      <div><span class="lab">Room code</span><strong id="lcode"></strong><button id="bShare" class="btn bone small">Send the invite link</button></div>
+    </section>
+    <section><h2 id="seatHead">Players</h2><ul id="seatList"></ul><button id="bBot" class="btn plain small">Add a computer player</button></section>
+    <section><h2>Your dice</h2><div id="skins" role="group" aria-label="Pick your dice"></div></section></div>
+    <section><h2>Rules</h2><div id="rules"></div></section>
+  </div>
+  <footer class="lobfoot"><p id="lobNote"></p><button id="bStart" class="btn butter">Start the game</button></footer>
+</main>
+
+<main id="game" class="view">
+  <div class="stage">
+    <header class="bar"><button class="ic" id="gMenu" aria-label="Menu"></button><div class="mid"><b id="gRound"></b><span id="gGoal"></span></div><button class="ic" id="gCard" aria-label="Score card"></button><button class="ic" id="gBook" aria-label="Record book"></button></header>
+    <div id="players"></div>
+    <div id="traySlot" class="slot"></div>
+    <div id="controls">
+      <div class="status"><span id="stat" role="status"></span><button id="bAll" class="chip" hidden>Keep all scoring dice</button><button id="bNudge" class="chip" hidden>Nudge</button><button id="bBack" class="chip" hidden>I’m back</button></div>
+      <div class="acts" id="acts"><button id="bRoll" class="btn butter tall"><b></b><small></small></button><button id="bBank" class="btn bone tall"><b></b><small></small></button></div>
+      <div id="cheer" class="stickers" role="group" aria-label="Send a reaction"></div>
+    </div>
+    <div class="chatbar"><button id="bChat"><i></i><span id="lastChat">Chat with the table</span><em id="unread" hidden></em></button><button class="ic" id="bStick" aria-label="Send a reaction"></button></div>
+  </div>
+</main>
+
+<aside id="chat" aria-label="Chat">
+  <header class="bar"><b>Chat</b><span id="typing"></span><button class="ic" id="chClose" aria-label="Close chat"></button></header>
+  <div id="log" role="log" aria-live="polite"></div>
+  <div class="quick" id="quick"></div>
+  <form id="chatForm"><input id="chatIn" maxlength="200" autocomplete="off" placeholder="Write a message" aria-label="Message"><button class="btn butter" type="submit" aria-label="Send"></button></form>
+</aside>
+
+<div id="tray">
+  <canvas id="cv" aria-hidden="true"></canvas>
+  <div id="hits"></div>
+  <div id="turnbox"><span id="tWho"></span><strong id="tPts"></strong><span id="tSel"></span></div>
+  <div id="call" aria-live="assertive"><b></b><span></span></div>
+</div>
+<div id="net" role="status"></div>
+<div id="bubbles"></div>
+<div id="modals"></div>
+<div id="toast" role="status"></div>
+<canvas id="fx" aria-hidden="true"></canvas>
+
+<script src="vendor/qrcode.js?v=1"></script>
+<script src="engine.js?v=1"></script>
+<script src="net.js?v=1"></script>
+<script src="table.js?v=1"></script>
+<script src="art.js?v=1"></script>
+<script src="app.js?v=1"></script>
+</body>
+</html>
