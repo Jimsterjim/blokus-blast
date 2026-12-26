@@ -99,6 +99,11 @@ button.seat{border:1px dashed var(--line)}
 @keyframes e5{0%{transform:rotate(0) translateY(-30%)}22%{transform:translateY(6%) scale(1.2,.78)}40%{transform:rotate(-11deg)}62%{transform:rotate(9deg)}82%{transform:rotate(-4deg)}100%{transform:none}}
 @keyframes epop{0%{opacity:0;transform:scale(.2)}12%{opacity:1;transform:scale(1.12)}20%,86%{opacity:1;transform:scale(1)}100%{opacity:0;transform:scale(.7)}}
 @keyframes bshake{20%{transform:translate(-6px,4px)}40%{transform:translate(6px,-4px)}60%{transform:translate(-4px,-3px)}80%{transform:translate(4px,3px)}}
+#unzoom{position:absolute;right:8px;bottom:8px;box-shadow:0 4px 12px rgba(0,0,0,.5)}
+#undoBtn{background:#7c3aed;border-color:#a78bfa;white-space:nowrap}
+#awards{display:grid;grid-template-columns:1fr 1fr;gap:6px;margin-top:8px}
+.award{background:rgba(15,23,42,.55);border-radius:12px;padding:8px;display:flex;gap:8px;align-items:center;text-align:left;font-size:.85rem}.award span:first-child{font-size:1.4rem;flex:none;width:28px;text-align:center}.award small{display:block;color:var(--muted)}
+.lb{width:100%;border-collapse:collapse;font-size:.95rem}.lb th{color:var(--muted);font-size:.8rem}.lb td,.lb th{padding:7px 4px;border-bottom:1px solid var(--line);text-align:right}.lb td:first-child,.lb th:first-child{text-align:left}.lb td:first-child{font-weight:800}
 /* wide screens: unfolded phones, tablets, laptops, TVs */
 @media(min-width:700px){
  body.playing .app{max-width:1240px}
@@ -125,20 +130,24 @@ button.seat{border:1px dashed var(--line)}
     <div class="card"><h2>Your name</h2><input class="field" id="name" maxlength="14" autocomplete="off" placeholder="Type your name" aria-label="Your name"></div>
     <div class="card" id="joinCard"><h2>Join a game</h2><input class="field code" id="code" maxlength="5" autocomplete="off" autocapitalize="characters" spellcheck="false" placeholder="CODE" aria-label="Room code"><button class="big go" id="joinBtn">Join</button></div>
     <div class="card" id="hostCard"><h2>Start a new game</h2><p class="mut">You get a room code for the others. Your phone runs the game, so keep this page open.</p><button class="big" id="hostBtn">Host a game</button></div>
+    <button class="big plain" id="lbHome" style="margin-top:0">🏆 Leaderboard</button>
   </section>
 
   <section id="lobby" hidden>
     <div class="card"><div class="invite"><div id="qr"></div><div><p class="mut">Room code</p><div class="room" id="roomCode"></div><button class="sm" id="shareBtn" style="margin-top:8px">Copy invite link</button></div></div><p class="mut" id="fileNote" hidden style="margin-top:10px">This page is open as a file, so there's no link to share yet. Others can open the same file on their phone and type the code.</p></div>
     <div class="card"><h2>Players</h2><div id="seats"></div><p class="mut" id="watchTxt"></p></div>
+    <button class="big go" id="startBtn" style="margin:0 0 10px" hidden>Start game</button><p class="mut" id="waitTxt" style="text-align:center;margin-bottom:10px"></p>
     <div class="card" id="opts" hidden><h2>Game options</h2>
       <label class="opt">Bots fill empty seats<input type="checkbox" id="oBots"></label>
+      <label class="opt">Two-player mode, two colors each<input type="checkbox" id="oDuo"></label>
       <label class="opt">Bombs<input type="checkbox" id="oBombs"></label>
+      <label class="opt">Shields and double turns<input type="checkbox" id="oPowers"></label>
       <label class="opt">Corner hint dots<input type="checkbox" id="oDots"></label>
       <label class="opt">Hint button<input type="checkbox" id="oHints"></label>
+      <label class="opt">Undo<input type="checkbox" id="oUndo"></label>
       <button class="sm" id="classicBtn" style="width:100%;min-height:44px;margin:4px 0 6px"></button>
       <label class="opt">Bot skill<select id="oTough"><option value="0">Easy</option><option value="1">Tough</option></select></label>
       <label class="opt">Turn timer<select id="oTimer"><option value="0">Off</option><option value="30">30 seconds</option><option value="60">60 seconds</option><option value="90">90 seconds</option></select></label></div>
-    <button class="big go" id="startBtn" hidden>Start game</button><p class="mut" id="waitTxt" style="text-align:center"></p>
   </section>
 
   <section id="roll" hidden><div class="card"><h2>Who goes first?</h2><p class="mut" id="rollTxt" style="margin-bottom:12px"></p><div class="dice" id="dice"></div>
@@ -146,15 +155,15 @@ button.seat{border:1px dashed var(--line)}
 
   <section id="game" hidden>
     <div class="chips" id="chips"></div>
-    <div class="bwrap" id="bwrap"><canvas id="board"></canvas></div>
-    <div class="hint"><span id="hint"></span><span class="clock" id="clock" hidden></span></div>
-    <div class="ctrl" id="ctrl"><button id="rotBtn"><i>↻</i>Rotate</button><button id="flipBtn"><i>⇄</i>Flip</button><button id="hintBtn"><i>💡</i>Hint</button><button id="bombBtn" class="bomb"><i>💣</i>Bomb</button><button id="placeBtn" class="place">✔ Place</button></div>
+    <div class="bwrap" id="bwrap"><canvas id="board"></canvas><button class="sm" id="unzoom" hidden>Full board</button></div>
+    <div class="hint"><span id="hint"></span><span class="clock" id="clock" hidden></span><button class="sm" id="undoBtn" hidden></button></div>
+    <div class="ctrl" id="ctrl"><button id="rotBtn"><i>↻</i>Rotate</button><button id="flipBtn"><i>⇄</i>Flip</button><button id="hintBtn"><i>💡</i>Hint</button><button id="bombBtn" class="bomb"><i>💣</i>Power</button><button id="placeBtn" class="place">✔ Place</button></div>
     <div class="trow" id="trow"><span id="trayTxt"></span><button class="sm" id="emoteBtn">😀 React</button><button class="sm" id="passBtn">I'm done</button></div>
     <div class="tray" id="tray"></div>
   </section>
 
-  <section id="over" hidden><div class="card" style="text-align:center"><h2 style="font-size:1.35rem">🏆 Victory Podium</h2><p class="mut" style="margin-bottom:12px">-1 per unplaced square. All placed: +15, or +20 if the last piece was the single square.</p><div id="podium"></div>
-    <button class="big go" id="againBtn" hidden>Play again</button><button class="big plain" id="peekBtn">See the final board</button><p class="mut" id="againTxt" style="margin-top:10px"></p></div></section>
+  <section id="over" hidden><div class="card" style="text-align:center"><h2 style="font-size:1.35rem">🏆 Victory Podium</h2><p class="mut" style="margin-bottom:12px">-1 per unplaced square. All placed: +15, or +20 if the last piece was the single square.</p><div id="podium"></div><div id="awards"></div>
+    <button class="big go" id="againBtn" hidden>Play again</button><button class="big plain" id="lbOver">Leaderboard</button><button class="big plain" id="peekBtn">See the final board</button><p class="mut" id="againTxt" style="margin-top:10px"></p></div></section>
 </div>
 <div id="modals"></div>
 <script>//---------------------------------------------------------------------
@@ -2482,10 +2491,15 @@ const PIECES = {
   Y5: [[0,1],[1,0],[1,1],[1,2],[1,3]], Z5: [[0,0],[1,0],[1,1],[1,2],[2,2]]
 };
 const PIECE_IDS = Object.keys(PIECES);
+// Small set for young players: the awkward five-square shapes are left out.
+const EASY_IDS = PIECE_IDS.filter(id => !['F5', 'N5', 'U5', 'W5', 'X5', 'Z5'].includes(id));
+const DEFAULTS = { bots: true, tough: false, timer: 0, duo: false, bombs: true, powers: true, dots: true, hints: true, undo: true };
+const ITEMS = { b: 'bombs', s: 'shields', e: 'extras' };
 const EMOTES = ['Yay!', 'Haha!', 'Whoa!', 'Grr!', 'Cool!', 'Oof!'];
 const BOT_NAMES = COLORS.map(c => c.mascot + ' Bot');
 const ORTHO = [[-1,0],[1,0],[0,-1],[0,1]], DIAG = [[-1,-1],[-1,1],[1,-1],[1,1]];
 
+const uidLite = () => Math.random().toString(36).slice(2, 10) + Date.now().toString(36);
 const rnd = n => Math.floor(Math.random() * n);
 const inB = (r, c) => r >= 0 && r < N && c >= 0 && c < N;
 function normalize(cells) {
@@ -2591,16 +2605,30 @@ function scoreOf(seat) {
   return left ? -left : (seat.last === '1' ? 20 : 15);
 }
 
+/* Final standings. In two-player mode each side is two opposite colors. */
+function standings(seats, duo) {
+  const inn = [0, 1, 2, 3].filter(i => seats[i].kind === 'human' || seats[i].kind === 'bot');
+  const rows = duo ? [[0, 2], [1, 3]] : inn.map(i => [i]);
+  return rows.map(s => ({ s, name: seats[s[0]].name, kind: seats[s[0]].kind, wins: seats[s[0]].wins, left: s.reduce((n, i) => n + seats[i].left.length, 0), score: s.reduce((n, i) => n + scoreOf(seats[i]), 0) })).sort((a, b) => b.score - a.score);
+}
+
 /* ---------- Host: owns the real game state ---------- */
-const openSeat = () => ({ kind: 'open', pid: null, name: '', left: [], bombs: 0, out: false, stuck: false, last: null, roll: 0, wins: 0 });
+const openSeat = () => ({ kind: 'open', pid: null, name: '', left: [], bombs: 0, out: false, stuck: false, last: null, roll: 0, wins: 0, shields: 0, extras: 0, help: false, small: false, st: null });
+const newStats = () => ({ blast: 0, found: 0, fives: 0, back: 0, time: 0, turns: 0 });
 
 class Host {
   constructor(code, hostPid, saved) {
     this.S = saved || {
       v: 1, code, host: hostPid, phase: 'lobby', seats: [0, 1, 2, 3].map(openSeat), board: Array(400).fill('.'),
-      hidden: [], turn: 0, tn: 0, aim: false, busy: false, due: null, ends: 0, opts: { bots: true, tough: false, timer: 0, bombs: true, dots: true, hints: true },
+      hidden: [], turn: 0, tn: 0, aim: false, busy: false, due: null, ends: 0, opts: { ...DEFAULTS },
       ev: [], evn: 0, sec: {}, names: {}, ack: []
     };
+    const S = this.S;
+    S.ep = S.ep || 1; // goes up each time another phone takes over as host
+    S.opts = { ...DEFAULTS, ...S.opts };
+    S.seats = S.seats.map(s => ({ ...openSeat(), ...s }));
+    S.hidden = S.hidden.map(h => Array.isArray(h) ? h : [h, 'b']);
+    S.awards = S.awards || [];
     this.seen = {};
     this.lastEmote = {};
     this.lastTick = Date.now();
@@ -2609,6 +2637,20 @@ class Host {
   now() { return Date.now(); }
   ev(k, o = {}) { this.S.ev.push({ n: ++this.S.evn, k, ...o }); this.S.ev = this.S.ev.slice(-8); }
   changed() { this.S.v++; this.onChange(); }
+  /* Phones that can take over if the host's drops out, best first. */
+  deputies() {
+    const S = this.S, seated = S.seats.filter(s => s.kind === 'human').map(s => s.pid);
+    return [...new Set([...seated, ...Object.keys(S.names)])].filter(p => p !== S.host && S.sec[p] && this.online(p)).slice(0, 2);
+  }
+  /* Turns a backup copy into a running game on this phone. */
+  static adopt(S, pid, skew) {
+    const old = S.host, now = Date.now();
+    S.host = pid; S.ep = (S.ep || 1) + 1; S.v += 5; S.un = null;
+    if (S.due) S.due.at = Math.max(now + 1500, S.due.at + skew);
+    if (S.ends) S.ends = now + (S.opts.timer || 30) * 1000;
+    return { S, old };
+  }
+  seatsOf(pid) { return [0, 1, 2, 3].filter(i => this.S.seats[i].pid === pid); }
   seatOf(pid) { return this.S.seats.findIndex(s => s.pid === pid); }
   online(pid) { return pid === this.S.host || this.now() - (this.seen[pid] || 0) < 14000; }
 
@@ -2616,9 +2658,11 @@ class Host {
   view() {
     const S = this.S;
     return {
-      v: S.v, code: S.code, host: S.host, phase: S.phase, board: S.board.join(''), turn: S.turn, tn: S.tn, aim: S.aim, busy: S.busy,
+      v: S.v, code: S.code, host: S.host, ep: S.ep, gid: S.gid, deps: this.deputies(), again: !!S.again, awards: S.phase === 'over' ? S.awards : [],
+      undo: S.un && S.un.until > this.now() ? { s: S.un.s, ms: S.un.until - this.now() } : null,
+      phase: S.phase, board: S.board.join(''), turn: S.turn, tn: S.tn, aim: S.aim, busy: S.busy,
       opts: S.opts, ev: S.ev, ack: S.ack, tl: S.ends ? Math.max(0, S.ends - this.now()) : 0, buried: S.hidden.length,
-      seats: S.seats.map(s => ({ ...s, on: s.kind === 'human' ? this.online(s.pid) : true })),
+      seats: S.seats.map(s => ({ ...s, st: undefined, on: s.kind === 'human' ? this.online(s.pid) : true })),
       watch: Object.keys(S.names).filter(p => this.seatOf(p) < 0 && this.online(p)).length
     };
   }
@@ -2632,8 +2676,8 @@ class Host {
     this.seen[pid] = this.now();
     if (a.t === 'ping') { if (!wasOn) this.changed(); return; }
     if (a.i) { if (S.ack.includes(a.i)) return this.onChange(); S.ack = [...S.ack, a.i].slice(-16); }
-    const isHost = pid === S.host, me = this.seatOf(pid), seat = S.seats[me];
-    const myTurn = S.phase === 'play' && me === S.turn && !S.busy && (a.tn === undefined || a.tn === S.tn);
+    const isHost = pid === S.host, mine = this.seatsOf(pid), me = S.phase === 'play' && mine.includes(S.turn) ? S.turn : mine.length ? mine[0] : -1, seat = S.seats[me];
+    const myTurn = S.phase === 'play' && me === S.turn && seat.kind === 'human' && !S.busy && (a.tn === undefined || a.tn === S.tn);
     const n = Number.isInteger(a.n) && a.n >= 0 && a.n < 4 ? a.n : -1;
 
     switch (a.t) {
@@ -2641,7 +2685,7 @@ class Host {
         if (!S.sec[pid] && Object.keys(S.sec).length >= 40) return;
         S.sec[pid] = sec;
         S.names[pid] = String(a.name || 'Player').trim().slice(0, 14) || 'Player';
-        if (me >= 0) { seat.name = S.names[pid]; if (seat.kind === 'bot') { seat.kind = 'human'; if (S.turn === me && S.due && S.due.what === 'bot') this.startTurn(); } }
+        if (me >= 0) { for (const i of mine) { const s = S.seats[i]; s.name = S.names[pid]; if (s.kind === 'bot') { s.kind = 'human'; if (S.turn === i && S.due && S.due.what === 'bot') this.startTurn(); } } }
         else if (S.phase === 'lobby' && !a.watch) { const o = S.seats.findIndex(s => s.kind === 'open'); if (o >= 0) this.sit(o, pid); }
         break;
       }
@@ -2653,7 +2697,7 @@ class Host {
       case 'stand': if (S.phase === 'lobby' && me >= 0) S.seats[me] = openSeat(); break;
       case 'leave':
         if (isHost) return;
-        if (me >= 0) { if (S.phase === 'lobby' || S.phase === 'over') S.seats[me] = openSeat(); else this.toBot(me); }
+        if (me >= 0) { if (S.phase === 'lobby' || S.phase === 'over') mine.forEach(i => { S.seats[i] = openSeat(); }); else this.toBot(me); }
         delete S.names[pid]; delete S.sec[pid]; this.seen[pid] = 0;
         break;
       case 'emote':
@@ -2661,30 +2705,52 @@ class Host {
         this.lastEmote[pid] = this.now();
         this.ev('emote', { s: me, m: a.m });
         break;
-      case 'roll': if (S.phase === 'roll' && me >= 0 && seat.roll === 0) this.roll(me); else return; break;
-      case 'place': if (!myTurn || S.aim || !this.place(a.p, a.cells)) return this.changed(); break;
+      case 'roll': { const i = mine.find(k => S.seats[k].roll === 0); if (S.phase !== 'roll' || i === undefined) return; this.roll(i); break; }
+      case 'place': {
+        if (!myTurn || S.aim) return this.changed();
+        const snap = { s: me, board: S.board.slice(), left: seat.left, last: seat.last, st: { ...seat.st } }, buried = S.hidden.length, again = S.again;
+        if (!this.place(a.p, a.cells)) return this.changed();
+        // No take-backs after finding a power-up (you'd know where it was) or in a double turn.
+        if (S.opts.undo && S.phase === 'play' && S.hidden.length === buried && !again) {
+          S.un = { ...snap, until: this.now() + 8000 };
+          if (S.due && S.due.what === 'bot') { S.due.at = this.now() + 3200; S.un.until = S.due.at; }
+        }
+        break;
+      }
+      case 'undo': {
+        const u = S.un;
+        if (!u || S.phase !== 'play' || S.seats[u.s].pid !== pid || this.now() > u.until) return;
+        S.board = u.board; S.turn = u.s; S.un = null; S.aim = S.busy = false;
+        Object.assign(S.seats[u.s], { left: u.left, last: u.last, st: u.st, out: false });
+        this.playersIn().forEach(i => this.checkStuck(i));
+        this.ev('undo', { s: u.s });
+        this.startTurn();
+        break;
+      }
+      case 'extra': if (!myTurn || S.aim || S.again || seat.extras < 1) return; this.useExtra(); break;
+      case 'aid': if (!isHost || n < 0 || S.phase !== 'lobby' || S.seats[n].kind !== 'human') return; S.seats[n].help = !!a.help; S.seats[n].small = !!a.small; break;
       case 'pass': if (!myTurn || S.aim) return; seat.out = true; this.ev('pass', { s: me }); this.advance(); break;
       case 'blast': if (!myTurn || S.aim || seat.bombs < 1) return; this.blast(1 + rnd(18), 1 + rnd(18)); break;
       case 'doubles': {
         if (!myTurn || S.aim || seat.bombs < 1) return;
         const x = 1 + rnd(6), y = 1 + rnd(6);
         this.ev('dice', { s: me, x, y });
-        S.busy = true; S.ends = 0;
+        S.busy = true; S.ends = 0; S.un = null;
         S.due = { at: this.now() + 2900, what: x === y ? 'aim' : 'next' };
         break;
       }
       case 'fire': if (!myTurn || !S.aim || !inB(a.r, a.c) || !Number.isInteger(a.r) || !Number.isInteger(a.c)) return; this.blast(a.r, a.c); break;
 
       /* Host-only controls */
-      case 'opts': if (!isHost || S.phase !== 'lobby') return; S.opts = { bots: !!a.bots, tough: !!a.tough, timer: [0, 30, 60, 90].includes(a.timer) ? a.timer : 0, bombs: a.bombs !== false, dots: a.dots !== false, hints: a.hints !== false }; break;
+      case 'opts': if (!isHost || S.phase !== 'lobby') return; S.opts = { bots: !!a.bots, tough: !!a.tough, timer: [0, 30, 60, 90].includes(a.timer) ? a.timer : 0, duo: !!a.duo, bombs: a.bombs !== false, powers: a.powers !== false, dots: a.dots !== false, hints: a.hints !== false, undo: a.undo !== false }; break;
       case 'kick': if (!isHost || n < 0 || S.seats[n].pid === S.host || S.phase !== 'lobby') return; S.seats[n] = openSeat(); break;
       case 'bot': if (!isHost || n < 0 || S.phase === 'lobby' || S.seats[n].kind !== 'human') return; this.toBot(n); break;
       case 'start': if (!isHost || S.phase !== 'lobby' || !this.start()) return; break;
       case 'rollall': if (!isHost || S.phase !== 'roll') return; S.seats.forEach((s, i) => { if (s.kind === 'human' && s.roll === 0) this.roll(i); }); break;
       case 'lobby':
         if (!isHost) return;
-        S.phase = 'lobby'; S.due = null; S.ends = 0; S.aim = S.busy = false;
-        S.seats = S.seats.map(s => s.pid ? { ...s, kind: 'human' } : openSeat());
+        S.phase = 'lobby'; S.un = null; S.again = false; S.due = null; S.ends = 0; S.aim = S.busy = false;
+        S.seats = S.seats.map((s, i) => s.pid && S.names[s.pid] && this.seatOf(s.pid) === i ? { ...s, kind: 'human' } : openSeat());
         break;
       case 'sync': break;
       default: return;
@@ -2693,19 +2759,34 @@ class Host {
   }
   sit(i, pid) { this.S.seats[i] = { ...openSeat(), kind: 'human', pid, name: this.S.names[pid] }; }
   toBot(i) {
-    this.S.seats[i].kind = 'bot';
-    if (this.S.phase === 'play' && this.S.turn === i && !this.S.busy) this.startTurn();
+    const S = this.S, pid = S.seats[i].pid;
+    S.seats.forEach((s, k) => { if (k === i || (pid && s.pid === pid)) { s.kind = 'bot'; if (S.phase === 'play' && S.turn === k && !S.busy) this.startTurn(); } });
   }
   playersIn() { return this.S.seats.map((s, i) => i).filter(i => this.S.seats[i].kind === 'human' || this.S.seats[i].kind === 'bot'); }
 
+  /* The host leaves but the game goes on: free this seat before handing over. */
+  depart() {
+    const S = this.S, mine = this.seatsOf(S.host);
+    if (S.phase === 'lobby' || S.phase === 'over') mine.forEach(i => { S.seats[i] = openSeat(); }); else if (mine.length) this.toBot(mine[0]);
+    delete S.names[S.host]; delete S.sec[S.host];
+  }
   start() {
     const S = this.S;
+    if (S.opts.duo) {
+      const who = S.seats.map((s, i) => ({ s, i })).filter(x => x.s.kind === 'human');
+      if (who.length > 2 || !who.length || (who.length < 2 && !S.opts.bots)) return false;
+      const side = who[0].i % 2, team = [];
+      team[side] = who[0].s; team[1 - side] = who[1] ? who[1].s : { ...openSeat(), kind: 'bot', name: BOT_NAMES[1 - side] };
+      S.seats = [0, 1, 2, 3].map(i => ({ ...team[i % 2] }));
+    }
     if (S.opts.bots) S.seats.forEach((s, i) => { if (s.kind === 'open') S.seats[i] = { ...openSeat(), kind: 'bot', name: BOT_NAMES[i] }; });
     if (this.playersIn().length < 2) return false;
-    S.seats.forEach(s => Object.assign(s, { left: PIECE_IDS.slice(), bombs: 0, out: false, stuck: false, last: null, roll: 0 }));
+    S.seats.forEach(s => Object.assign(s, { left: (s.small ? EASY_IDS : PIECE_IDS).slice(), bombs: 0, shields: 0, extras: 0, st: newStats(), out: false, stuck: false, last: null, roll: 0 }));
+    if (S.opts.duo) S.seats[2].roll = S.seats[3].roll = -1; // one die per side
+    S.gid = uidLite(); S.awards = []; S.un = null; S.again = false;
     S.board = Array(400).fill('.');
     S.hidden = [];
-    if (S.opts.bombs !== false) while (S.hidden.length < 3) { const k = (3 + rnd(14)) * N + 3 + rnd(14); if (!S.hidden.includes(k)) S.hidden.push(k); }
+    for (const t of (S.opts.bombs ? 'bbb' : '') + (S.opts.powers ? (S.opts.bombs ? 'ss' : '') + 'ee' : '')) { let k; do k = (3 + rnd(14)) * N + 3 + rnd(14); while (S.hidden.some(h => h[0] === k)); S.hidden.push([k, t]); }
     S.phase = 'roll'; S.aim = S.busy = false; S.ends = 0;
     S.due = { at: this.now() + 900, what: 'botroll' };
     return true;
@@ -2725,49 +2806,77 @@ class Host {
     if (!seat.left.includes(id) || !Array.isArray(cells) || cells.length !== PIECES[id].length) return false;
     if (!cells.every(x => Array.isArray(x) && Number.isInteger(x[0]) && Number.isInteger(x[1]))) return false;
     if (!ORIENTS[id].some(o => shapeKey(o) === shapeKey(cells)) || !checkMove(S.board, S.turn, cells).ok) return false;
-    let found = 0;
+    const found = [];
     for (const [r, c] of cells) {
       const k = r * N + c;
       S.board[k] = String(S.turn);
-      if (S.hidden.includes(k)) { S.hidden = S.hidden.filter(x => x !== k); found++; }
+      const h = S.hidden.find(x => x[0] === k);
+      if (h) { S.hidden = S.hidden.filter(x => x !== h); found.push(h[1]); seat[ITEMS[h[1]]]++; }
     }
     seat.left = seat.left.filter(x => x !== id);
     seat.last = id;
-    seat.bombs += found;
+    seat.st.found += found.length; seat.st.turns++; seat.st.time += Math.min(120000, this.now() - (S.turnAt || this.now()));
+    if (cells.length === 5) seat.st.fives++;
     this.ev('place', { s: S.turn, cells });
-    if (found) this.ev('found', { s: S.turn });
+    found.forEach(i => this.ev('found', { s: S.turn, i }));
     if (!seat.left.length) { seat.out = true; this.ev('done', { s: S.turn }); }
     this.advance();
     return true;
   }
   blast(r, c) {
-    const S = this.S;
-    let hit = 0;
-    S.seats[S.turn].bombs--;
-    for (let y = r - 1; y <= r + 1; y++) for (let x = c - 1; x <= c + 1; x++) if (inB(y, x)) { if (isBlock(S.board[y * N + x])) hit++; S.board[y * N + x] = 'x'; }
-    this.ev('blast', { s: S.turn, r, c, hit });
+    const S = this.S, me = S.turn, saved = new Set();
+    let hit = 0, foe = 0;
+    S.seats[me].bombs--;
+    const cells = [];
+    for (let y = r - 1; y <= r + 1; y++) for (let x = c - 1; x <= c + 1; x++) if (inB(y, x)) cells.push(y * N + x);
+    for (const k of cells) { const o = +S.board[k]; if (isBlock(S.board[k]) && o !== me && !(S.opts.duo && o % 2 === me % 2) && S.seats[o].shields > 0) saved.add(o); }
+    for (const o of saved) S.seats[o].shields--;
+    for (const k of cells) {
+      const o = +S.board[k], block = isBlock(S.board[k]);
+      if (block && saved.has(o)) continue;
+      if (block) { hit++; if (o !== me && !(S.opts.duo && o % 2 === me % 2)) foe++; }
+      S.board[k] = 'x';
+    }
+    S.seats[me].st.blast = Math.max(S.seats[me].st.blast, foe);
+    this.ev('blast', { s: me, r, c, hit, sh: [...saved] });
     this.advance();
+  }
+  useExtra() { const S = this.S; S.seats[S.turn].extras--; S.again = true; S.un = null; this.ev('extra', { s: S.turn }); }
+  checkStuck(i) { const s = this.S.seats[i]; s.stuck = !s.out && !canMove(this.S.board, i, s.left); }
+  giveAwards(inn) {
+    const S = this.S, out = [], behind = i => squares(S.seats[i].left) - Math.min(...inn.map(k => squares(S.seats[k].left)));
+    const best = (k, val, min) => { const v = inn.map(i => [val(S.seats[i], i), i]).filter(x => x[0] >= min).sort((a, b) => b[0] - a[0])[0]; if (v) out.push({ k, s: v[1], n: Math.round(Math.abs(v[0])) }); };
+    best('blast', s => s.st.blast, 2);
+    best('back', (s, i) => s.st.back - behind(i), 7);
+    best('found', s => s.st.found, 2);
+    best('fives', s => s.st.fives, 5);
+    best('quick', s => s.kind === 'human' && s.st.turns > 4 ? -s.st.time / s.st.turns / 1000 : -1e9, -60);
+    S.awards = out.slice(0, 4);
   }
   advance() {
     const S = this.S;
-    S.aim = false; S.busy = false; S.due = null; S.ends = 0;
-    const inn = this.playersIn();
+    S.aim = false; S.busy = false; S.due = null; S.ends = 0; S.un = null;
+    const inn = this.playersIn(), least = Math.min(...inn.map(i => squares(S.seats[i].left)));
+    for (const i of inn) S.seats[i].st.back = Math.max(S.seats[i].st.back, squares(S.seats[i].left) - least);
     // Blocked players are skipped, not removed: a bomb may open space for them again.
-    for (const i of inn) { const s = S.seats[i]; s.stuck = !s.out && !canMove(S.board, i, s.left); }
+    inn.forEach(i => this.checkStuck(i));
     const able = i => !S.seats[i].out && (!S.seats[i].stuck || S.seats[i].bombs > 0);
     if (!inn.some(able)) {
       S.phase = 'over';
-      const best = Math.max(...inn.map(i => scoreOf(S.seats[i])));
-      inn.forEach(i => { if (scoreOf(S.seats[i]) === best) S.seats[i].wins++; });
+      S.again = false;
+      const rows = standings(S.seats, S.opts.duo);
+      rows.filter(x => x.score === rows[0].score).forEach(x => x.s.forEach(i => S.seats[i].wins++));
+      this.giveAwards(inn);
       this.ev('over');
       return;
     }
+    if (S.again) { S.again = false; if (able(S.turn)) return this.startTurn(); }
     do { S.turn = (S.turn + 1) % 4; } while (!inn.includes(S.turn) || !able(S.turn));
     this.startTurn();
   }
   startTurn() {
     const S = this.S, bot = S.seats[S.turn].kind === 'bot';
-    S.tn++;
+    S.tn++; S.turnAt = this.now();
     S.due = bot ? { at: this.now() + 1100, what: 'bot' } : null;
     S.ends = !bot && S.opts.timer ? this.now() + S.opts.timer * 1000 : 0;
   }
@@ -2775,6 +2884,7 @@ class Host {
     const S = this.S, s = S.seats[S.turn];
     if (S.aim) return this.blast(1 + rnd(18), 1 + rnd(18));
     const m = bestMove(S.board, S.turn, s.left, S.opts.tough);
+    if (m && s.extras > 0 && !S.again && s.left.length > 1) { this.useExtra(); S.due = { at: this.now() + 1300, what: 'bot' }; return; }
     if (m) this.place(m.id, m.cells);
     else if (s.bombs > 0) this.blast(1 + rnd(18), 1 + rnd(18));
     else this.advance();
@@ -2869,13 +2979,27 @@ class Net { // one room on every relay; drops the duplicate copies
       this.ids.push(m.id); if (this.ids.length > 200) this.ids.splice(0, 100);
       onMsg(m);
     };
-    this.relays = RELAYS.map(u => new Relay(u, [this.base + (isHost ? 'up' : 'down')], got, () => onState(this.ok)));
+    this.relays = RELAYS.map(u => new Relay(u, isHost ? [this.base + 'up', this.base + 'down'] : [this.base + 'down'], got, () => onState(this.ok)));
     this.isHost = isHost;
   }
   get ok() { return (this.relays || []).some(r => r.ok); }
-  send(m) { const t = JSON.stringify({ ...m, id: uid(8) }); this.relays.forEach(r => r.send(this.base + (this.isHost ? 'down' : 'up'), t)); }
+  get live() { return this.relays.some(r => r.ok && Date.now() - r.last < 20000); }
+  send(m) { const id = uid(8), t = JSON.stringify({ ...m, id }); this.ids.push(id); // a host hears its own channel, so skip our own messages
+    this.relays.forEach(r => r.send(this.base + (this.isHost ? 'down' : 'up'), t)); }
   wake() { this.relays.forEach(r => { if (!r.ok || !r.ws || r.ws.readyState !== 1 || Date.now() - r.last > 20000) { r.tries = 0; r.reset(); } }); }
   close() { this.relays.forEach(r => r.close()); }
+}
+
+/* Backup copies are encrypted for the one phone meant to have them, so nobody can peek at buried items. */
+async function sealKey(secret) { return crypto.subtle.importKey('raw', await crypto.subtle.digest('SHA-256', new TextEncoder().encode('blast' + secret)), 'AES-GCM', false, ['encrypt', 'decrypt']); }
+async function seal(secret, obj) {
+  const iv = crypto.getRandomValues(new Uint8Array(12)), ct = new Uint8Array(await crypto.subtle.encrypt({ name: 'AES-GCM', iv }, await sealKey(secret), new TextEncoder().encode(JSON.stringify(obj))));
+  let s = ''; for (const b of [...iv, ...ct]) s += String.fromCharCode(b);
+  return btoa(s);
+}
+async function unseal(secret, text) {
+  const b = Uint8Array.from(atob(text), c => c.charCodeAt(0));
+  return JSON.parse(new TextDecoder().decode(await crypto.subtle.decrypt({ name: 'AES-GCM', iv: b.slice(0, 12) }, await sealKey(secret), b.slice(12))));
 }
 
 /* ============================================================
@@ -3007,6 +3131,7 @@ let me = { pid: '', sec: '' };      // this device
 let net = null, host = null;        // host is set only on the hosting phone
 let G = null;                       // latest state from the host
 let code = '', watching = false;
+let backup = null, quiet = 0, lastLoop = 0; // host backup: latest sealed copy, and seconds without hearing the host
 let lastHost = 0, seenEv = -1, myEnds = 0, outbox = null, joinT = null, busyDice = false;
 
 async function identity() {
@@ -3025,27 +3150,66 @@ function startHosting(saved) {
   code = saved ? saved.code : Array.from(crypto.getRandomValues(new Uint8Array(5)), b => 'ABCDEFGHJKMNPQRSTUVWXYZ'[b % 23]).join('');
   if (saved) me = { pid: saved.host, sec: saved.sec[saved.host] };
   host = new Host(code, me.pid, saved);
-  let pend = 0;
-  const push = () => { pend = 0; const v = host.view(); net.send({ k: 'state', s: v }); LS('host', { at: Date.now(), S: host.S }); take(v); };
+  let pend = 0, bt = 0;
+  const h = host;
+  const push = () => {
+    pend = 0; if (host !== h) return;
+    const v = h.view(); net.send({ k: 'state', ep: h.S.ep, h: h.S.host, s: v }); LS('host', { at: Date.now(), S: h.S }); take(v);
+    if (!bt) bt = setTimeout(() => { bt = 0; if (host === h) sendBackups(); }, 350);
+  };
   host.onChange = () => { if (!pend) pend = setTimeout(push, 50); };
-  net = new Net(code, true, m => host.act(m.p, m.c, m.a), ok => { if (ok) push(); status(); });
+  net = new Net(code, true, m => {
+    if (host !== h) return;
+    if (m.a) return h.act(m.p, m.c, m.a);
+    // Another phone is also hosting: the newer takeover wins, and the other steps back into its seat.
+    if (!m.h || m.h === h.S.host || !Number.isInteger(m.ep)) return;
+    if (m.ep > h.S.ep || (m.ep === h.S.ep && m.h < h.S.host)) { LS('host', null); const s = m.s; joinRoom(code); if (s) take(s); render(); }
+    else h.onChange();
+  }, ok => { if (ok) push(); status(); });
   host.timer = setInterval(() => host.tick(), 300);
-  host.beat = setInterval(() => net.send({ k: 'beat', v: host.S.v }), 4000);
+  host.beat = setInterval(() => net.send({ k: 'beat', v: host.S.v, ep: host.S.ep, h: host.S.host }), 4000);
   SS('in', { host: true, code });
   host.act(me.pid, me.sec, { t: 'join', name: myName() });
+}
+async function sendBackups(go) {
+  if (!window.crypto || !crypto.subtle || !host) return;
+  const S = host.S, now = Date.now(), n = net;
+  for (const p of host.deputies().slice(0, go ? 1 : 2)) { try { const d = await seal(S.sec[p] + S.code, { S, now }); n.send({ k: 'bak', ep: S.ep, h: S.host, to: p, go: !!go, d }); } catch (e) {} }
+}
+async function takeOver() {
+  const b = backup; backup = null;
+  if (!b || host || !G) return;
+  let o; try { o = await unseal(me.sec + code, b.d); } catch (e) { return; }
+  if (!o || !o.S || o.S.code !== code || host) return;
+  o.S.v = Math.max(o.S.v, G.v);
+  const { S, old } = Host.adopt(o.S, me.pid, b.at - o.now);
+  startHosting(S);
+  for (const s of S.seats) if (s.pid && s.pid !== old) host.seen[s.pid] = Date.now(); // give everyone time to reconnect
+  toast(-1, 'Your phone is running the game now', 'Keep this page open.');
+}
+/* Runs each second on phones that aren't hosting. Only counts time we were awake and connected. */
+function watchHost() {
+  const now = Date.now(), slept = now - lastLoop > 4000; lastLoop = now;
+  if (slept || document.hidden || !net || !net.live || !G || now - lastHost < 6000) { quiet = 0; return; }
+  quiet++;
+  const i = (G.deps || []).indexOf(me.pid);
+  if (i >= 0 && backup && quiet > (G.phase === 'lobby' || G.phase === 'over' ? 75 : 18) + i * 14) { quiet = 0; takeOver(); }
 }
 function joinRoom(c, watch) {
   leaveNet();
   code = c; watching = !!watch; lastHost = 0;
   net = new Net(code, false, m => {
-    lastHost = Date.now();
-    if (m.k === 'state') take(m.s); else if (m.k === 'beat' && (!G || m.v > G.v)) raw({ t: 'sync' });
+    if (!m.k || (G && Number.isInteger(m.ep) && m.ep < G.ep)) return; // an old host that hasn't caught up yet
+    lastHost = Date.now(); quiet = 0;
+    if (m.k === 'bak') { if (m.to === me.pid && typeof m.d === 'string') { backup = { d: m.d, at: Date.now() }; if (m.go) takeOver(); } return; }
+    if (m.k === 'end') { goHome(); toast(-1, 'The host closed the room'); return; }
+    if (m.k === 'state') take(m.s); else if (m.k === 'beat' && (!G || m.v > G.v || m.ep > G.ep)) raw({ t: 'sync' });
     status();
   }, ok => { if (ok) hello(); status(); });
   const hello = () => raw({ t: 'join', name: myName(), watch: watching });
   let n = 0;
   joinT = setInterval(() => {
-    n++;
+    n++; watchHost();
     if (G) { if (n % 5 === 0) raw({ t: 'ping' }); }
     else { if (n % 3 === 0) hello(); if (n === 14) $('netTxt').textContent = `No answer from room ${code}. Check the code, and that the host has the game open.`; }
     status();
@@ -3056,7 +3220,7 @@ function leaveNet() {
   clearInterval(joinT);
   if (host) { clearInterval(host.timer); clearInterval(host.beat); }
   if (net) net.close();
-  net = host = G = null; seenEv = -1; outbox = null; sel = null; busyDice = false;
+  net = host = G = null; backup = null; quiet = 0; resetView(); seenEv = -1; outbox = null; sel = null; busyDice = false;
 }
 function goHome() { leaveNet(); SS('in', null); try { history.replaceState(null, '', location.pathname + location.search); } catch (e) {} render(); }
 const raw = a => { if (host) host.act(me.pid, me.sec, a); else if (net) net.send({ p: me.pid, c: me.sec, a }); };
@@ -3068,40 +3232,51 @@ function send(a) {
   raw(a);
   if (a.t === 'emote') return;
   const o = outbox = { a, left: 6 };
-  const again = () => { if (outbox !== o || !o.left--) return; raw(o.a); setTimeout(again, 2500); };
+  const again = () => { if (outbox !== o) return; if (!o.left--) { outbox = null; if (G) render(); return; } raw(o.a); setTimeout(again, 2500); };
   setTimeout(again, 2500);
 }
 
 /* State arrives from the network, so check it before using it. */
 function take(s) {
   if (!s || typeof s !== 'object' || !Array.isArray(s.seats) || s.seats.length !== 4 || !/^[.x0-3]{400}$/.test(s.board) || !['lobby', 'roll', 'play', 'over'].includes(s.phase)) return;
-  if (G && s.v <= G.v) return;
+  if (G && (s.ep || 0) < G.ep) return;
+  if (G && s.ep === G.ep && s.host !== G.host && !(s.host < G.host)) return;
+  if (G && s.ep === G.ep && s.host === G.host && s.v <= G.v) return;
   const old = G, int = x => Number.isInteger(x) ? x : 0;
   s.v = int(s.v); s.tn = int(s.tn); s.turn = int(s.turn) & 3; s.watch = int(s.watch); s.buried = int(s.buried);
-  s.opts = { ...(s.opts || {}) }; for (const k of ['bombs', 'dots', 'hints']) s.opts[k] = s.opts[k] !== false; s.ev = Array.isArray(s.ev) ? s.ev : []; s.ack = Array.isArray(s.ack) ? s.ack : [];
-  s.seats = s.seats.map(x => ({ kind: ['human', 'bot', 'empty'].includes(x.kind) ? x.kind : 'open', pid: x.pid, name: String(x.name || '').slice(0, 14), left: (Array.isArray(x.left) ? x.left : []).filter(id => PIECES[id]), bombs: int(x.bombs), out: !!x.out, stuck: !!x.stuck, last: x.last, roll: int(x.roll), wins: int(x.wins), on: !!x.on }));
+  s.opts = { ...(s.opts || {}) }; for (const k of ['bombs', 'powers', 'dots', 'hints', 'undo']) s.opts[k] = s.opts[k] !== false; s.opts.duo = !!s.opts.duo;
+  s.ep = int(s.ep); s.deps = Array.isArray(s.deps) ? s.deps : []; s.awards = (Array.isArray(s.awards) ? s.awards : []).filter(a => a && AWARDS[a.k] && s.seats[a.s]); s.undo = s.undo && Number.isInteger(s.undo.s) ? { s: s.undo.s, end: Date.now() + int(s.undo.ms) } : null; s.ev = Array.isArray(s.ev) ? s.ev : []; s.ack = Array.isArray(s.ack) ? s.ack : [];
+  s.seats = s.seats.map(x => ({ kind: ['human', 'bot', 'empty'].includes(x.kind) ? x.kind : 'open', pid: x.pid, name: String(x.name || '').slice(0, 14), left: (Array.isArray(x.left) ? x.left : []).filter(id => PIECES[id]), bombs: int(x.bombs), shields: int(x.shields), extras: int(x.extras), help: !!x.help, small: !!x.small, out: !!x.out, stuck: !!x.stuck, last: x.last, roll: int(x.roll), wins: int(x.wins), on: !!x.on }));
   s.b = s.board.split('');
-  s.me = s.seats.findIndex(x => x.pid === me.pid);
+  s.mine = [0, 1, 2, 3].filter(i => s.seats[i].pid === me.pid && s.seats[i].kind !== 'open');
+  // With two colors, show whichever of mine plays next.
+  s.me = s.mine.length ? [0, 1, 2, 3].map(k => (s.turn + k) % 4).find(i => s.mine.includes(i) && (s.phase !== 'play' || !s.seats[i].out)) ?? s.mine[0] : -1;
+  if (s.phase !== 'play' && s.mine.length) s.me = s.mine[0];
+  if (old && old.me !== s.me) sel = null;
+  if (old && old.host !== s.host && s.host !== me.pid) toast(-1, 'Another phone is running the game now');
+  if (s.phase === 'over') saveGame(s);
   G = s;
   myEnds = s.tl > 0 ? Date.now() + s.tl : 0;
-  if (outbox && s.ack.includes(outbox.a.i)) outbox = null;
+  if (outbox && (s.ack.includes(outbox.a.i) || (old && old.ep !== s.ep))) outbox = null; // confirmed, or sent to a host that's gone
   if (!host) SS('in', { code, watching });
   if (!old || old.board !== s.board || old.me !== s.me || old.phase !== s.phase) { ok4me = s.phase === 'play' && s.me >= 0 ? playable(s.b, s.me, s.seats[s.me].left) : []; dots = s.phase === 'play' && s.me >= 0 && !s.seats[s.me].out && onBoard(s.b, s.me) ? anchorsFor(s.b, s.me) : []; }
   if (sel && (s.phase !== 'play' || s.me < 0 || !s.seats[s.me].left.includes(sel.id))) sel = null;
-  if (s.phase !== 'over') peek = false;
+  if (s.phase !== 'over') peek = false; if (old && old.phase !== s.phase) resetView();
   if (s.phase !== 'play') last = [];
   if (seenEv < 0) seenEv = Math.max(0, ...s.ev.map(e => int(e.n)));
   else for (const e of s.ev) if (e.n > seenEv) { seenEv = e.n; showEvent(e); }
-  const mine = x => x && x.phase === 'play' && x.turn === x.me && !x.busy;
+  const mine = x => x && x.phase === 'play' && x.turn === x.me && x.seats[x.me].kind === 'human' && !x.busy;
   if (mine(s) && (!mine(old) || old.tn !== s.tn)) { sfx.turn(); buzz([60, 40, 60]); if (!s.aim) aim = null; }
   render();
 }
 function showEvent(e) {
   const p = G.seats[e.s], who = p ? p.name : '';
   if (e.k !== 'over' && !p) return;
-  const r = $('bwrap').getBoundingClientRect(), xy = (y, x) => [r.left + (x + .5) / 20 * r.width, r.top + (y + .5) / 20 * r.height];
+  const r = $('bwrap').getBoundingClientRect(), xy = (y, x) => [r.left + ((x + .5) / 20 - view.x) * view.k * r.width, r.top + ((y + .5) / 20 - view.y) * view.k * r.height];
   if (e.k === 'place' && Array.isArray(e.cells)) { last = e.cells.map(String); sfx.place(); }
-  if (e.k === 'found') { sfx.good(); toast(e.s, `${who} found a 💣 bomb!`, 'It can clear a 3×3 area on a later turn.'); burst(...xy(9.5, 9.5), ['#facc15', '#f97316', '#ef4444']); }
+  if (e.k === 'found') { sfx.good(); const [a, b] = FOUND[e.i] || FOUND.b; toast(e.s, `${who} found ${a}!`, b); burst(...xy(9.5, 9.5), ['#facc15', '#f97316', '#ef4444']); }
+  if (e.k === 'undo') { sfx.flip(); last = []; toast(e.s, `${who} took that move back`); }
+  if (e.k === 'extra') { sfx.good(); toast(e.s, `⚡ ${who} gets a double turn!`, 'Two moves in a row.'); }
   if (e.k === 'pass') toast(e.s, `${who} is done`, 'No more turns this round.');
   if (e.k === 'done') { sfx.good(); toast(e.s, `${who} placed every piece!`); }
   if (e.k === 'timeout') toast(e.s, `${who} ran out of time`, 'Turn skipped.');
@@ -3110,7 +3285,7 @@ function showEvent(e) {
     last = []; sfx.boom(); buzz(200);
     $('bwrap').classList.remove('shake'); void $('bwrap').offsetWidth; $('bwrap').classList.add('shake');
     burst(...xy(+e.r, +e.c), ['#f97316', '#ef4444', '#facc15', '#fff'], 44);
-    toast(e.s, `💥 ${who} set off a bomb!`, `Cleared ${+e.hit} square${+e.hit === 1 ? '' : 's'}.`);
+    toast(e.s, `💥 ${who} set off a bomb!`, `Cleared ${+e.hit} square${+e.hit === 1 ? '' : 's'}.${Array.isArray(e.sh) && e.sh.length ? ` 🛡 ${e.sh.map(i => G.seats[i] ? COLORS[i].label : '').join(' and ')} blocked it!` : ''}`);
   }
   if (e.k === 'dice') {
     busyDice = true;
@@ -3129,7 +3304,7 @@ function showEvent(e) {
 /* ---------- Drawing ---------- */
 let ok4me = [], dots = [], last = [], sel = null, aim = null, peek = false; // sel: {id, shape, r, c}
 let light = LS('light') !== false;  // board look, chosen per phone in Menu
-const myTurn = () => G && G.phase === 'play' && G.me === G.turn && !G.busy && !busyDice;
+const myTurn = () => G && G.phase === 'play' && G.me === G.turn && G.seats[G.me].kind === 'human' && !G.busy && !busyDice;
 const selCells = () => sel ? sel.shape.map(([r, c]) => [r + sel.r, c + sel.c]) : [];
 function clampSel() { const h = Math.max(...sel.shape.map(x => x[0])), w = Math.max(...sel.shape.map(x => x[1])); sel.r = Math.max(0, Math.min(19 - h, sel.r)); sel.c = Math.max(0, Math.min(19 - w, sel.c)); }
 
@@ -3168,11 +3343,24 @@ function drawPieces(i, cells, z) {
   outline(cells, z, z * .13, light ? COLORS[i].ink : COLORS[i].dark);
 }
 COLORS.forEach((c, i) => { c.ink = ['#123a94', '#7a5200', '#7f1414', '#0c5227'][i]; });
+/* Zoom: k is the scale; x and y are the top left corner as a share of the board. */
+const view = { k: 1, x: 0, y: 0 };
+function setView(k, x, y) { view.k = Math.max(1, Math.min(3.2, k)); if (view.k < 1.04) view.k = 1; const m = 1 - 1 / view.k; view.x = Math.max(0, Math.min(m, x)); view.y = Math.max(0, Math.min(m, y)); $('unzoom').hidden = view.k === 1; draw(); }
+function resetView() { setView(1, 0, 0); }
+function follow() { // keep the piece being placed in sight
+  if (!sel || view.k === 1) return;
+  const h = Math.max(...sel.shape.map(q => q[0])) + 1, w = Math.max(...sel.shape.map(q => q[1])) + 1, s = 1 / view.k, pad = .5;
+  const fit = (v, a, n) => Math.min((a - pad) / 20, Math.max(v, (a + n + pad) / 20 - s));
+  setView(view.k, fit(view.x, sel.c, w), fit(view.y, sel.r, h));
+}
+const dotsOn = () => G.opts.dots || (G.me >= 0 && G.seats[G.me].help), hintsOn = () => G.opts.hints || (G.me >= 0 && G.seats[G.me].help);
 function draw() {
   if (!G || !cv.clientWidth) return;
   const dpr = Math.min(3, devicePixelRatio || 1), W = Math.round(cv.clientWidth * dpr);
   if (cv.width !== W) cv.width = cv.height = W;
   const z = W / 20, T = light ? { a: '#f4f6fa', b: '#e6ebf3', line: '#b9c4d4', bold: '#8492a8', ink: '#0f172a' } : { a: '#1d2a42', b: '#233251', line: '#3a4a69', bold: '#6479a0', ink: '#fff' };
+  cx.setTransform(1, 0, 0, 1, 0, 0); cx.fillStyle = T.a; cx.fillRect(0, 0, W, W);
+  cx.setTransform(view.k, 0, 0, view.k, -view.x * W * view.k, -view.y * W * view.k);
   const own = [[], [], [], []];
   for (let r = 0; r < 20; r++) for (let c = 0; c < 20; c++) {
     const ch = G.b[r * 20 + c], x = c * z, y = r * z;
@@ -3187,7 +3375,7 @@ function draw() {
   }
   COLORS.forEach((k, i) => { const [r, c] = k.corner; if (!isBlock(G.b[r * 20 + c]) && G.seats[i].kind !== 'empty') { cx.globalAlpha = .4; cx.fillStyle = k.hex; cx.fillRect(c * z, r * z, z, z); cx.globalAlpha = 1; cx.beginPath(); cx.arc((c + .5) * z, (r + .5) * z, z * .3, 0, 7); cx.fill(); cx.strokeStyle = k.ink; cx.lineWidth = z * .07; cx.stroke(); } });
   own.forEach((cells, i) => cells.length && drawPieces(i, cells, z));
-  if (G.me >= 0 && !G.aim && G.opts.dots) for (const [r, c] of dots) { cx.fillStyle = COLORS[G.me].hex; cx.strokeStyle = light ? COLORS[G.me].ink : '#fff'; cx.lineWidth = z * .05; cx.beginPath(); cx.arc((c + .5) * z, (r + .5) * z, z * .16, 0, 7); cx.fill(); cx.stroke(); }
+  if (G.me >= 0 && !G.aim && dotsOn()) for (const [r, c] of dots) { cx.fillStyle = COLORS[G.me].hex; cx.strokeStyle = light ? COLORS[G.me].ink : '#fff'; cx.lineWidth = z * .05; cx.beginPath(); cx.arc((c + .5) * z, (r + .5) * z, z * .16, 0, 7); cx.fill(); cx.stroke(); }
   if (last.length) { const l = last.map(k => k.split(',').map(Number)).filter(([r, c]) => isBlock(G.b[r * 20 + c])); outline(l, z, z * .2, '#0f172a'); outline(l, z, z * .1, '#fff'); }
   if (sel && G.phase === 'play') {
     const cells = selCells(), good = checkMove(G.b, G.me, cells).ok;
@@ -3217,8 +3405,9 @@ function status() {
   let t = '', act = '';
   if (net && !net.ok) t = 'Connecting…';
   else if (net && !host && !G) t = $('netTxt').textContent.startsWith('No answer') ? $('netTxt').textContent : `Looking for room ${code}…`;
-  else if (net && !host && lastHost && Date.now() - lastHost > 11000) t = "Waiting for the host's phone. The game picks up when it's back.";
+  else if (net && !host && lastHost && Date.now() - lastHost > 11000) t = G.deps.length && G.phase !== 'lobby' ? "The host's phone dropped out. Another phone will take over shortly." : "Waiting for the host's phone. The game picks up when it's back.";
   else if (host && G && G.phase === 'play') { const p = G.seats[G.turn]; if (p.kind === 'human' && !p.on) { t = `${p.name} lost connection.`; act = 'Let a bot play'; } }
+  if (!t && G && G.mine.length && G.phase === 'play' && G.mine.every(i => G.seats[i].kind === 'bot')) { t = 'A bot is playing for you.'; act = 'Take over'; }
   if (net && !G) act = 'Cancel';
   el.hidden = !t; if ($('netTxt').textContent !== t) $('netTxt').textContent = t;
   b.hidden = !act; b.textContent = act;
@@ -3248,21 +3437,22 @@ function renderLobby() {
   $('seats').innerHTML = G.seats.map((s, i) => {
     const c = COLORS[i].label;
     if (s.kind === 'open') return `<button class="seat" data-sit="${i}">${face(i, 38)}<span><b>${c}</b><small class="mut">${G.opts.bots ? 'A bot plays if nobody sits here' : 'Open seat'}</small></span><span class="sm">${G.me < 0 ? 'Sit here' : 'Switch'}</span></button>`;
-    return `<div class="seat">${face(i, 38)}<span><b>${esc(s.name)}${i === G.me ? ' (you)' : ''}</b><small class="mut">${c}${s.pid === G.host ? ' · host' : ''}${s.on ? '' : ' · offline'}${s.wins ? ` · 🏆 ${s.wins}` : ''}</small></span>${i === G.me ? '<button class="sm" data-stand>Just watch</button>' : host ? `<button class="sm" data-kick="${i}">Remove</button>` : ''}</div>`;
+    return `<div class="seat">${face(i, 38)}<span><b>${esc(s.name)}${i === G.me ? ' (you)' : ''}</b><small class="mut">${c}${s.pid === G.host ? ' · host' : ''}${s.help || s.small ? ' · kid help' : ''}${s.on ? '' : ' · offline'}${s.wins ? ` · 🏆 ${s.wins}` : ''}</small></span>${i === G.me ? (host ? `<button class="sm" data-seat="${i}">Options</button>` : '<button class="sm" data-stand>Just watch</button>') : host ? `<button class="sm" data-seat="${i}">Options</button>` : ''}</div>`;
   }).join('');
   $('watchTxt').textContent = G.watch ? `${G.watch} watching` : '';
   $('opts').hidden = $('startBtn').hidden = !host;
   const n = G.seats.filter(s => s.kind === 'human').length;
-  $('startBtn').disabled = !G.opts.bots && n < 2;
-  const o = G.opts, trad = !o.bombs && !o.dots && !o.hints;
-  $('oBombs').checked = o.bombs; $('oDots').checked = o.dots; $('oHints').checked = o.hints;
+  const why = G.opts.duo && n > 2 ? 'Two-player mode is for 1 or 2 people. Others can tap Just watch.' : !n && G.opts.duo ? 'Someone needs to sit down first.' : !G.opts.bots && n < 2 ? 'You need at least 2 players, or turn bots on.' : '';
+  $('startBtn').disabled = !!why;
+  const o = G.opts, trad = !o.bombs && !o.powers && !o.dots && !o.hints;
+  $('oDuo').checked = o.duo; $('oPowers').checked = o.powers; $('oUndo').checked = o.undo; $('oBombs').checked = o.bombs; $('oDots').checked = o.dots; $('oHints').checked = o.hints;
   $('classicBtn').textContent = trad ? 'Switch to Blast rules' : 'Switch to traditional rules'; $('classicBtn').dataset.on = trad ? 1 : '';
   $('oBots').checked = !!G.opts.bots; $('oTough').value = G.opts.tough ? '1' : '0'; $('oTimer').value = String(G.opts.timer || 0);
-  $('waitTxt').textContent = host ? (!G.opts.bots && n < 2 ? 'You need at least 2 players, or turn bots on.' : '') : `Waiting for the host to start. ${trad ? 'Traditional rules' : `Bombs ${o.bombs ? 'on' : 'off'}, corner hints ${o.dots ? 'on' : 'off'}`}.`;
+  $('waitTxt').textContent = host ? why : `Waiting for the host to start. ${o.duo ? 'Two-player mode. ' : ''}${trad ? 'Traditional rules' : `Bombs ${o.bombs ? 'on' : 'off'}, corner hints ${o.dots ? 'on' : 'off'}`}.`;
 }
 let diceKey = '', settle = 0;
 function renderRoll() {
-  const inn = G.seats.map((s, i) => i).filter(i => G.seats[i].kind !== 'open' && G.seats[i].kind !== 'empty'), key = code + inn.map(i => i + G.seats[i].name).join();
+  const inn = G.seats.map((s, i) => i).filter(i => G.seats[i].kind !== 'open' && G.seats[i].kind !== 'empty' && !(G.opts.duo && i > 1)), key = code + inn.map(i => i + G.seats[i].name).join();
   if (key !== diceKey) { diceKey = key; $('dice').innerHTML = inn.map(i => `<div class="dcard" data-i="${i}"><span>${esc(G.seats[i].name)}</span>${dieHTML(i)}<div class="res"></div></div>`).join(''); }
   // Dice stay on the page between updates so each one can finish tumbling.
   for (const el of $('dice').children) {
@@ -3277,13 +3467,13 @@ function renderRoll() {
   const top = Math.max(...inn.map(i => G.seats[i].roll)), lead = inn.filter(i => G.seats[i].roll === top);
   $('rollTxt').textContent = !done ? 'Highest roll starts. Play then goes clockwise around the board.' : lead.length > 1 ? 'Tie! Those players roll again.' : `${G.seats[lead[0]].name} rolled a ${top} and goes first!`;
   for (const el of $('dice').children) { const v = G.seats[el.dataset.i].roll; el.classList.toggle('win', done && lead.length === 1 && lead[0] === +el.dataset.i); el.querySelector('.res').textContent = v > 0 && Date.now() >= settle ? v : ''; }
-  $('rollBtn').hidden = !(G.me >= 0 && G.seats[G.me].roll === 0);
-  $('rollAllBtn').hidden = !(host && inn.some(i => i !== G.me && G.seats[i].kind === 'human' && G.seats[i].roll === 0));
+  $('rollBtn').hidden = !G.mine.some(i => G.seats[i].roll === 0);
+  $('rollAllBtn').hidden = !(host && inn.some(i => !G.mine.includes(i) && G.seats[i].kind === 'human' && G.seats[i].roll === 0));
 }
 let trayKey = '';
 function renderGame() {
   const mine = myTurn(), cur = G.seats[G.turn], my = G.me >= 0 ? G.seats[G.me] : null, playing = !!my && G.phase === 'play' && my.left.length > 0 && !my.out;
-  $('chips').innerHTML = G.seats.map((s, i) => s.kind === 'open' || s.kind === 'empty' ? '' : `<div class="chip${i === G.turn && G.phase === 'play' ? ' on' : ''}${s.out || (s.stuck && !s.bombs) ? ' off' : ''}" ${i === G.turn && G.phase === 'play' ? `style="border-color:${COLORS[i].hex}"` : ''}>${face(i, 24)}<b>${esc(s.name)}</b><span>${!s.on ? 'offline' : s.out ? (s.left.length ? 'done' : 'all placed') : s.stuck ? 'blocked' : squares(s.left) + ' left'}</span>${s.bombs ? `<span class="badge">💣${s.bombs}</span>` : ''}</div>`).join('');
+  $('chips').innerHTML = G.seats.map((s, i) => s.kind === 'open' || s.kind === 'empty' ? '' : `<div class="chip${i === G.turn && G.phase === 'play' ? ' on' : ''}${s.out || (s.stuck && !s.bombs) ? ' off' : ''}" ${i === G.turn && G.phase === 'play' ? `style="border-color:${COLORS[i].hex}"` : ''}>${face(i, 24)}<b>${esc(s.name)}</b><span>${!s.on ? 'offline' : s.out ? (s.left.length ? 'done' : 'all placed') : s.stuck ? 'blocked' : squares(s.left) + ' left'}</span>${s.bombs || s.shields || s.extras ? `<span class="badge">${s.bombs ? '💣' + s.bombs : ''}${s.shields ? '🛡' + s.shields : ''}${s.extras ? '⚡' + s.extras : ''}</span>` : ''}</div>`).join('');
   $('bwrap').classList.toggle('mine', mine); if (G.me >= 0) $('bwrap').style.setProperty('--me', COLORS[G.me].hex);
   $('ctrl').hidden = $('tray').hidden = !playing; $('trow').hidden = !my || G.phase !== 'play'; $('passBtn').hidden = !playing;
   const chk = sel && my ? checkMove(G.b, G.me, selCells()) : null;
@@ -3291,17 +3481,19 @@ function renderGame() {
   if (G.phase === 'over') h = 'Final board. Open Menu to go back to the scores.';
   else if (mine && G.aim) h = aim ? 'Drag to adjust, then tap Fire.' : '🎯 Tap the board to pick your target.';
   else if (mine && my.stuck) h = 'No piece fits. Use a bomb to make room, or tap "I\'m done".';
+  else if (mine && G.again && !sel) h = '⚡ Double turn! This move, then one more.';
   else if (sel) h = mine ? chk.why : `${chk.ok ? 'That fits.' : chk.why} Waiting for ${cur.name}.`;
   else if (mine) h = 'Your turn! Drag a piece onto the board, or tap one.';
   else h = `${cur.name}'s turn${playing ? '. You can line up your next move.' : ''}`;
   $('hint').textContent = h;
-  $('rotBtn').disabled = $('flipBtn').disabled = !sel; $('hintBtn').hidden = !G.opts.hints; $('bombBtn').hidden = !G.opts.bombs;
-  $('ctrl').style.gridTemplateColumns = `repeat(${2 + G.opts.hints + G.opts.bombs},1fr) 1.7fr`;
+  $('rotBtn').disabled = $('flipBtn').disabled = !sel; const pw = G.opts.bombs || G.opts.powers;
+  $('hintBtn').hidden = !hintsOn(); $('bombBtn').hidden = !pw;
+  $('ctrl').style.gridTemplateColumns = `repeat(${2 + !!hintsOn() + pw},1fr) 1.7fr`;
   $('hintBtn').disabled = !ok4me.length || G.aim && mine;
-  $('bombBtn').disabled = !mine || G.aim || !(my && my.bombs);
+  $('bombBtn').disabled = !mine || G.aim || !(my && (my.bombs || (my.extras && !G.again && !my.stuck)));
   const pb = $('placeBtn'); pb.textContent = mine && G.aim ? '💥 Fire' : '✔ Place'; pb.disabled = !!outbox || !mine || (G.aim ? !aim : !(chk && chk.ok)); $('passBtn').disabled = !mine || G.aim;
   if (my) {
-    $('trayTxt').textContent = `${COLORS[G.me].label}: ${my.left.length} pieces`;
+    $('trayTxt').textContent = `${COLORS[G.me].label}: ${my.left.length} piece${my.left.length === 1 ? '' : 's'}`;
     const ids = my.left.slice().reverse(), key = G.me + ids.join() + '|' + ok4me.join();
     if (key !== trayKey) { trayKey = key; $('tray').innerHTML = ids.map(id => `<button class="pc${ok4me.includes(id) ? '' : ' no'}" data-p="${id}" aria-label="Piece ${id}, ${PIECES[id].length} squares">${pieceSVG(id, G.me)}</button>`).join(''); }
     for (const b of $('tray').children) b.classList.toggle('sel', !!sel && sel.id === b.dataset.p);
@@ -3309,9 +3501,31 @@ function renderGame() {
   draw();
 }
 function renderOver() {
-  const rows = G.seats.map((s, i) => ({ s, i, p: scoreOf(s) })).filter(x => x.s.kind === 'human' || x.s.kind === 'bot').sort((a, b) => b.p - a.p);
-  $('podium').innerHTML = rows.map(x => { const k = rows.filter(y => y.p > x.p).length; return `<div class="seat"><span style="font-size:1.6rem;text-align:center">${['🥇', '🥈', '🥉', '4'][k]}</span><span style="display:flex;gap:8px;align-items:center">${face(x.i, 32)}<span><b>${esc(x.s.name)}</b><small class="mut">${x.s.left.length} pieces left${x.s.wins ? ` · 🏆 ${x.s.wins}` : ''}</small></span></span><span class="score">${x.p > 0 ? '+' : ''}${x.p}</span></div>`; }).join('');
+  const rows = standings(G.seats, G.opts.duo);
+  $('podium').innerHTML = rows.map(x => { const k = rows.filter(y => y.score > x.score).length; return `<div class="seat"><span style="font-size:1.6rem;text-align:center">${['🥇', '🥈', '🥉', '4'][k]}</span><span style="display:flex;gap:6px;align-items:center">${x.s.map(i => face(i, 32)).join('')}<span><b>${esc(x.name)}</b><small class="mut">${x.left} pieces left${x.wins ? ` · 🏆 ${x.wins}` : ''}</small></span></span><span class="score">${x.score > 0 ? '+' : ''}${x.score}</span></div>`; }).join('');
+  $('awards').innerHTML = G.awards.map(a => { const [icon, title, say] = AWARDS[a.k]; return `<div class="award"><span>${icon}</span><span><b>${title}</b><small>${esc(G.seats[a.s].name)}${G.opts.duo ? ` (${COLORS[a.s].label})` : ''} · ${say(+a.n || 0)}</small></span></div>`; }).join('');
   $('againBtn').hidden = !host; $('againTxt').textContent = host ? '' : 'The host can start another round.';
+}
+
+/* ---------- Awards and leaderboard ---------- */
+const AWARDS = {
+  blast: ['💥', 'Biggest blast', n => `${n} enemy squares in one bomb`], back: ['📈', 'Best comeback', n => `made up ${n} squares`],
+  found: ['🔎', 'Treasure hunter', n => `found ${n} power-ups`], fives: ['🧱', 'Big builder', n => `placed ${n} five-square pieces`], quick: ['⏱', 'Quick thinker', n => `about ${n || 1}s a turn`]
+};
+const FOUND = { b: ['a 💣 bomb', 'It can clear a 3×3 area on a later turn.'], s: ['a 🛡 shield', 'It saves their blocks from the next bomb.'], e: ['a ⚡ double turn', 'Two moves in a row, whenever they like.'] };
+/* Each phone keeps its own record of the games it was in. */
+function saveGame(s) {
+  const all = LS('games') || [];
+  if (!s.gid || !Array.isArray(all) || all.some(g => g.g === s.gid)) return;
+  const rows = standings(s.seats, s.opts.duo), r = rows.filter(x => x.kind === 'human').map(x => [x.name, x.s.length > 1 ? Math.round(x.score / 2) : x.score, x.score === rows[0].score ? 1 : 0]);
+  if (r.length) { all.push({ g: s.gid, t: Date.now(), r }); LS('games', all.slice(-300)); }
+}
+function showBoard() {
+  const all = LS('games') || [], by = {};
+  for (const g of all) for (const [n, sc, w] of g.r) { const k = n.trim().toLowerCase(), p = by[k] = by[k] || { n, g: 0, w: 0, s: 0 }; p.n = n; p.g++; p.w += w; p.s += sc; }
+  const rows = Object.values(by).sort((a, b) => b.w - a.w || b.s / b.g - a.s / a.g);
+  modal('Leaderboard', rows.length ? `<table class="lb"><tr><th>Player</th><th>Wins</th><th>Games</th><th>Avg</th></tr>${rows.map((p, i) => `<tr><td>${i === 0 && p.w ? '👑 ' : ''}${esc(p.n)}</td><td>${p.w}</td><td>${p.g}</td><td>${Math.round(p.s / p.g)}</td></tr>`).join('')}</table><p class="mut" style="margin-top:8px">Counts games finished on this phone. Use the same name each time so your wins add up.</p>` : '<p class="mut">No finished games on this phone yet.</p>',
+    [...(rows.length ? [['Clear leaderboard', 'plain', () => modal('Clear all results?', "<p class=\"mut\">This can't be undone. Other phones keep their own.</p>", [['Clear', 'boom', () => LS('games', null)], ['Cancel', 'plain']])]] : []), ['Close', 'go']]);
 }
 
 /* ---------- Choosing and moving pieces ---------- */
@@ -3323,37 +3537,57 @@ function pick(id, keep) {
   sel = { id, shape, r, c }; clampSel();
 }
 function turnPiece(fn, s) { if (!sel) return; const h = q => [Math.max(...q.map(x => x[0])) / 2, Math.max(...q.map(x => x[1])) / 2], a = h(sel.shape); sel.shape = fn(sel.shape); const b = h(sel.shape); sel.r = Math.round(sel.r + a[0] - b[0]); sel.c = Math.round(sel.c + a[1] - b[1]); clampSel(); s(); renderGame(); }
-const cellAt = e => { const r = cv.getBoundingClientRect(); return [(e.clientY - r.top) / r.height * 20, (e.clientX - r.left) / r.width * 20]; };
+const cellAt = e => { const r = cv.getBoundingClientRect(); return [((e.clientY - r.top) / r.height / view.k + view.y) * 20, ((e.clientX - r.left) / r.width / view.k + view.x) * 20]; };
 function centre(e) { // put the piece just above the fingertip so it stays visible
   const [y, x] = cellAt(e), h = Math.max(...sel.shape.map(q => q[0])) + 1, w = Math.max(...sel.shape.map(q => q[1])) + 1;
   sel.r = Math.round(y - h / 2 - (e.pointerType === 'mouse' ? 0 : h / 2 + 1.2)); sel.c = Math.round(x - w / 2); clampSel();
 }
-let drag = null;
+let drag = null, pinch = null;
+const pts = new Map(); // fingers on the board
+const gap = () => { const [a, b] = [...pts.values()], r = cv.getBoundingClientRect(); return { d: Math.max(20, Math.hypot(a.x - b.x, a.y - b.y)), x: ((a.x + b.x) / 2 - r.left) / r.width, y: ((a.y + b.y) / 2 - r.top) / r.height }; };
 cv.addEventListener('pointerdown', e => {
-  if (!G || G.phase !== 'play') return;
-  const p = cellAt(e);
-  if (myTurn() && G.aim) { drag = { aim: true }; aim = p.map(v => Math.max(0, Math.min(19, Math.floor(v)))); sfx.tap(); }
-  else if (sel) drag = { p, r: sel.r, c: sel.c, moved: false };
-  else { if (myTurn() && !G.aim) { $('hint').textContent = 'Pick one of your pieces first.'; sfx.bad(); } return; }
+  if (!G) return;
+  pts.set(e.pointerId, { x: e.clientX, y: e.clientY });
   try { cv.setPointerCapture(e.pointerId); } catch (x) {}
+  if (pts.size === 2) { // two fingers: zoom, and put the piece back where it was
+    if (drag && sel && drag.p) { sel.r = drag.r; sel.c = drag.c; }
+    drag = null; const g = gap(); pinch = { d: g.d, k: view.k, x: view.x + g.x / view.k, y: view.y + g.y / view.k };
+    return renderGame();
+  }
+  if (pts.size > 2 || pinch) return;
+  const p = cellAt(e), from = { cx: e.clientX, cy: e.clientY };
+  if (G.phase === 'play' && myTurn() && G.aim) { drag = { aim: true }; aim = p.map(v => Math.max(0, Math.min(19, Math.floor(v)))); sfx.tap(); }
+  else if (G.phase === 'play' && sel && (view.k === 1 || selCells().some(([y, x]) => Math.hypot(y + .5 - p[0], x + .5 - p[1]) < 1.6))) drag = { ...from, p, r: sel.r, c: sel.c, moved: false };
+  else drag = { ...from, pan: true, at: p, vx: view.x, vy: view.y, moved: false };
   renderGame();
 });
 cv.addEventListener('pointermove', e => {
+  if (pts.has(e.pointerId)) pts.set(e.pointerId, { x: e.clientX, y: e.clientY });
+  if (pinch && pts.size === 2) { const g = gap(), k = Math.max(1, Math.min(3.2, pinch.k * g.d / pinch.d)); return setView(k, pinch.x - g.x / k, pinch.y - g.y / k); }
   if (!drag) return;
-  const p = cellAt(e);
-  if (drag.aim) aim = p.map(v => Math.max(0, Math.min(19, Math.floor(v))));
-  else if (sel) { const dy = p[0] - drag.p[0], dx = p[1] - drag.p[1]; if (Math.hypot(dy, dx) > .6) drag.moved = true; if (!drag.moved) return; sel.r = Math.round(drag.r + dy); sel.c = Math.round(drag.c + dx); clampSel(); }
-  renderGame();
+  if (drag.aim) { aim = cellAt(e).map(v => Math.max(0, Math.min(19, Math.floor(v)))); return renderGame(); }
+  const w = cv.getBoundingClientRect().width, dx = e.clientX - drag.cx, dy = e.clientY - drag.cy;
+  if (Math.hypot(dx, dy) > 9) drag.moved = true;
+  if (!drag.moved) return;
+  if (drag.pan) return setView(view.k, drag.vx - dx / w / view.k, drag.vy - dy / w / view.k);
+  if (!sel) return;
+  const z = w / 20 * view.k; sel.r = Math.round(drag.r + dy / z); sel.c = Math.round(drag.c + dx / z); clampSel(); renderGame();
 });
-cv.addEventListener('pointerup', () => {
+const lift = e => {
+  pts.delete(e.pointerId);
+  if (pinch) { if (!pts.size) pinch = null; drag = null; return; }
   const d = drag; drag = null;
-  if (!d || d.aim || d.moved || !sel) return;
-  const r = Math.floor(d.p[0]), c = Math.floor(d.p[1]);
+  if (e.type === 'pointercancel' || !d || d.aim) return;
+  if (d.moved) { if (!d.pan) follow(); return; }
+  if (!sel || G.phase !== 'play') { if (myTurn() && !G.aim) { $('hint').textContent = 'Pick one of your pieces first.'; sfx.bad(); } return; }
+  const [r, c] = (d.p || d.at).map(Math.floor);
   if (selCells().some(([y, x]) => Math.abs(y - r) + Math.abs(x - c) <= 1)) return turnPiece(rotateShape, sfx.rotate);
   sel.r = r - Math.floor(Math.max(...sel.shape.map(q => q[0])) / 2); sel.c = c - Math.floor(Math.max(...sel.shape.map(q => q[1])) / 2);
   clampSel(); sfx.tap(); renderGame();
-});
-cv.addEventListener('pointercancel', () => { drag = null; });
+};
+cv.addEventListener('pointerup', lift); cv.addEventListener('pointercancel', lift);
+cv.addEventListener('wheel', e => { e.preventDefault(); const p = cellAt(e).map(v => v / 20), k = Math.max(1, Math.min(3.2, view.k * (e.deltaY < 0 ? 1.18 : 1 / 1.18))), r = cv.getBoundingClientRect(); setView(k, p[1] - (e.clientX - r.left) / r.width / k, p[0] - (e.clientY - r.top) / r.height / k); }, { passive: false });
+$('unzoom').onclick = () => { sfx.tap(); resetView(); };
 
 let pull = null; // dragging a piece out of the tray
 $('tray').addEventListener('pointerdown', e => { const b = e.target.closest('.pc'); if (b && !(G.aim && myTurn())) pull = { id: b.dataset.p, x: e.clientX, y: e.clientY, on: false, pid: e.pointerId }; });
@@ -3369,7 +3603,7 @@ window.addEventListener('pointermove', e => {
 const endPull = e => { if (pull && e.pointerId === pull.pid) { if (pull.on) pullEnd = Date.now(); pull = null; } };
 let pullEnd = 0;
 window.addEventListener('pointerup', endPull); window.addEventListener('pointercancel', endPull);
-$('tray').addEventListener('click', e => { const b = e.target.closest('.pc'); if (!b || Date.now() - pullEnd < 300 || (G.aim && myTurn())) return; sfx.tap(); pick(b.dataset.p); renderGame(); });
+$('tray').addEventListener('click', e => { const b = e.target.closest('.pc'); if (!b || Date.now() - pullEnd < 300 || (G.aim && myTurn())) return; sfx.tap(); pick(b.dataset.p); follow(); renderGame(); });
 
 $('rotBtn').onclick = () => turnPiece(rotateShape, sfx.rotate);
 $('flipBtn').onclick = () => turnPiece(flipShape, sfx.flip);
@@ -3377,7 +3611,7 @@ $('hintBtn').onclick = () => {
   const m = bestMove(G.b, G.me, sel && ok4me.includes(sel.id) ? [sel.id] : ok4me);
   if (!m) return;
   sfx.good(); sel = { id: m.id, shape: normalize(m.cells), r: Math.min(...m.cells.map(x => x[0])), c: Math.min(...m.cells.map(x => x[1])) };
-  renderGame(); const b = $('tray').querySelector('.sel'); if (b) b.scrollIntoView({ block: 'nearest', inline: 'center' });
+  follow(); renderGame(); const b = $('tray').querySelector('.sel'); if (b) b.scrollIntoView({ block: 'nearest', inline: 'center' });
 };
 $('placeBtn').onclick = () => {
   if (G.aim) { if (aim) { send({ t: 'fire', r: aim[0], c: aim[1] }); aim = null; } }
@@ -3385,10 +3619,13 @@ $('placeBtn').onclick = () => {
   if (G) render();
 };
 $('passBtn').onclick = () => modal('Finish for this game?', `<p class="mut">You won't get any more turns. ${ok4me.length ? `You still have ${ok4me.length} piece${ok4me.length === 1 ? '' : 's'} that fit.` : ''}</p>`, [["Yes, I'm done", 'boom', () => { sel = null; send({ t: 'pass' }); }], ['Keep playing', 'plain']]);
-$('bombBtn').onclick = () => modal('💣 Use a bomb', '<p class="mut">This uses your turn. It clears a 3×3 area, including your own blocks. Scores don\'t change, but it opens up space.<br><br>Aiming needs doubles, a 1 in 6 chance. Miss and you lose the turn but keep the bomb.</p>', [
-  ['🎲 Blast a random spot', 'boom', () => send({ t: 'blast' })],
-  ['🎯 Roll doubles to aim it', '', () => send({ t: 'doubles' })],
-  ['Cancel', 'plain']]);
+$('bombBtn').onclick = () => {
+  const s = G.seats[G.me], b = [];
+  if (s.extras && !G.again && !s.stuck) b.push(['⚡ Take a double turn', 'go', () => send({ t: 'extra' })]);
+  if (s.bombs) b.push(['🎲 Blast a random spot', 'boom', () => send({ t: 'blast' })], ['🎯 Roll doubles to aim a bomb', '', () => send({ t: 'doubles' })]);
+  modal('Your power-ups', `<p class="mut">${s.extras ? '⚡ Double turn: two moves in a row.<br><br>' : ''}${s.bombs ? '💣 Bomb: uses your turn to clear a 3×3 area, your own blocks included. Scores don\'t change. Aiming needs doubles, a 1 in 6 chance. Miss and you lose the turn but keep the bomb.' : ''}${s.shields ? '<br><br>🛡 Your shield works by itself the next time someone bombs your blocks.' : ''}</p>`, [...b, ['Cancel', 'plain']]);
+};
+$('undoBtn').onclick = () => { $('undoBtn').hidden = true; send({ t: 'undo' }); };
 $('emoteBtn').onclick = () => { const close = modal('React', `<div class="emotes">${EMOTES.map((m, i) => `<button data-m="${i}">${emoteSVG(i, G.me)}${m}</button>`).join('')}</div>`, [['Close', 'plain']]); $('modals').lastChild.onclick = e => { const b = e.target.closest('[data-m]'); if (b) { send({ t: 'emote', m: +b.dataset.m }); close(); } }; };
 
 /* ---------- Buttons outside the board ---------- */
@@ -3400,15 +3637,24 @@ $('hostBtn').onclick = () => { if (!needName()) return; const go = () => { sfx.t
 $('joinBtn').onclick = () => { if (!needName()) return; const c = $('code').value.toUpperCase().replace(/[^A-Z]/g, ''); if (c.length !== 5) { $('code').focus(); return toast(-1, 'The room code has 5 letters'); } sfx.tap(); joinRoom(c); };
 $('code').onkeydown = $('name').onkeydown = e => { if (e.key === 'Enter') { e.target.blur(); if ($('code').value) $('joinBtn').click(); } };
 $('resumeBtn').onclick = () => { const s = LS('host'); if (s) startHosting(s.S); };
-$('netBtn').onclick = () => { if (!G) goHome(); else send({ t: 'bot', n: G.turn }); };
-$('seats').onclick = e => { const b = e.target.closest('button'); if (!b) return; sfx.tap(); if (b.dataset.sit) send({ t: 'sit', n: +b.dataset.sit }); else if (b.dataset.kick) send({ t: 'kick', n: +b.dataset.kick }); else send({ t: 'stand' }); };
-const sendOpts = (x = {}) => send({ t: 'opts', bots: $('oBots').checked, tough: $('oTough').value === '1', timer: +$('oTimer').value, bombs: $('oBombs').checked, dots: $('oDots').checked, hints: $('oHints').checked, ...x });
-['oBots', 'oTough', 'oTimer', 'oBombs', 'oDots', 'oHints'].forEach(id => { $(id).onchange = () => sendOpts(); });
-$('classicBtn').onclick = () => { sfx.tap(); const v = !!$('classicBtn').dataset.on; sendOpts({ bombs: v, dots: v, hints: v }); };
+$('netBtn').onclick = () => { if (!G) goHome(); else if (b0()) raw({ t: 'join', name: myName() }); else send({ t: 'bot', n: G.turn }); };
+const b0 = () => G.mine.length && G.mine.every(i => G.seats[i].kind === 'bot');
+function seatMenu(i) {
+  const s = G.seats[i], aid = x => () => send({ t: 'aid', n: i, help: s.help, small: s.small, ...x });
+  modal(s.name, '<p class="mut">Kid help only affects this player.</p>', [
+    [s.help ? 'Turn off extra hints' : 'Give extra hints', s.help ? 'plain' : 'go', aid({ help: !s.help })],
+    [s.small ? 'Use all 21 pieces' : 'Use the easier 15 pieces', s.small ? 'plain' : 'go', aid({ small: !s.small })],
+    ...(i === G.me ? [['Just watch', '', () => send({ t: 'stand' })]] : [['Remove from this seat', 'boom', () => send({ t: 'kick', n: i })]]), ['Close', 'plain']]);
+}
+$('seats').onclick = e => { const b = e.target.closest('button'); if (!b) return; sfx.tap(); if (b.dataset.sit) send({ t: 'sit', n: +b.dataset.sit }); else if (b.dataset.seat) seatMenu(+b.dataset.seat); else send({ t: 'stand' }); };
+const sendOpts = (x = {}) => send({ t: 'opts', bots: $('oBots').checked, tough: $('oTough').value === '1', timer: +$('oTimer').value, duo: $('oDuo').checked, powers: $('oPowers').checked, undo: $('oUndo').checked, bombs: $('oBombs').checked, dots: $('oDots').checked, hints: $('oHints').checked, ...x });
+['oDuo', 'oPowers', 'oUndo', 'oBots', 'oTough', 'oTimer', 'oBombs', 'oDots', 'oHints'].forEach(id => { $(id).onchange = () => sendOpts(); });
+$('classicBtn').onclick = () => { sfx.tap(); const v = !!$('classicBtn').dataset.on; sendOpts({ bombs: v, powers: v, dots: v, hints: v }); };
 $('startBtn').onclick = () => { sfx.tap(); send({ t: 'start' }); };
 $('rollBtn').onclick = () => { $('rollBtn').hidden = true; send({ t: 'roll' }); };
 $('rollAllBtn').onclick = () => send({ t: 'rollall' });
 $('againBtn').onclick = () => { sfx.tap(); send({ t: 'lobby' }); };
+$('lbHome').onclick = $('lbOver').onclick = () => { sfx.tap(); showBoard(); };
 $('peekBtn').onclick = () => { peek = true; render(); };
 $('shareBtn').onclick = async () => {
   const url = invite();
@@ -3418,13 +3664,16 @@ $('shareBtn').onclick = async () => {
 const setMute = () => { $('muteBtn').textContent = soundOn ? '🔊' : '🔇'; };
 $('muteBtn').onclick = () => { soundOn = !soundOn; LS('mute', !soundOn); setMute(); sfx.tap(); };
 setMute();
-$('helpBtn').onclick = () => modal('How to play', `<ul><li>Your first piece covers your corner dot.</li><li>Each new piece must touch your own color <b>corner to corner</b>, never edge to edge.${!G || G.opts.dots ? ' Small dots show where you can connect.' : ''}</li><li>Drag a piece from the tray. Drag it on the board to move it, tap it to rotate.</li><li>Faded pieces don't fit anywhere right now.</li>${!G || G.opts.bombs ? '<li>Three 💣 bombs are buried on the board. Cover one to pick it up, then use it on a later turn to clear a 3×3 area.</li><li>If you\'re blocked you\'re skipped, and you\'re back in if a blast opens space.</li>' : '<li>If none of your pieces fit, your turns are skipped.</li>'}<li>Fewest squares left wins. Placing everything scores +15, or +20 if the single square went last.</li></ul>`, [['Got it', 'go']]);
+$('helpBtn').onclick = () => modal('How to play', `<ul><li>Your first piece covers your corner dot.</li><li>Each new piece must touch your own color <b>corner to corner</b>, never edge to edge.${!G || G.opts.dots ? ' Small dots show where you can connect.' : ''}</li><li>Drag a piece from the tray. Drag it on the board to move it, tap it to rotate.</li><li>Faded pieces don't fit anywhere right now.</li>${!G || G.opts.bombs || G.opts.powers ? '<li>Power-ups are buried on the board. Cover one to pick it up. 💣 clears a 3×3 area, 🛡 saves your blocks from a bomb, ⚡ gives you two moves in a row.</li>' : ''}<li>If none of your pieces fit, your turns are skipped until space opens up.</li>${!G || G.opts.undo ? '<li>Placed it wrong? Tap Undo before the next player moves.</li>' : ''}<li>Pinch the board to zoom in.</li><li>Fewest squares left wins. Placing everything scores +15, or +20 if the single square went last.</li></ul>`, [['Got it', 'go']]);
 $('menuBtn').onclick = () => {
   const b = [];
   if (peek) b.push(['Back to scores', 'go', () => { peek = false; render(); }]);
   if (host && G && G.phase !== 'lobby') b.push(['Back to lobby', '', () => modal('Stop this round?', '<p class="mut">Everyone returns to the lobby.</p>', [['Back to lobby', 'boom', () => send({ t: 'lobby' })], ['Cancel', 'plain']])]);
   b.push([light ? 'Use the dark board' : 'Use the light board', 'plain', () => { light = !light; LS('light', light); render(); }]);
-  b.push([host ? 'Close the room' : 'Leave the game', 'boom', () => modal(host ? 'Close the room?' : 'Leave the game?', `<p class="mut">${host ? 'This ends the game for everyone.' : 'A bot takes your seat if a round is on.'}</p>`, [['Yes', 'boom', () => { if (host) LS('host', null); else raw({ t: 'leave' }); setTimeout(goHome, 150); }], ['Cancel', 'plain']])]);
+  if (host && G && G.deps.length && window.crypto && crypto.subtle) b.push(['Leave, let others keep playing', 'plain', async () => { host.depart(); await sendBackups(true); LS('host', null); clearInterval(host.beat); clearInterval(host.timer); host.onChange = () => {}; setTimeout(goHome, 500); }]);
+  b.push([host ? 'Close the room' : 'Leave the game', 'boom', () => modal(host ? 'Close the room?' : 'Leave the game?', `<p class="mut">${host ? 'This ends the game for everyone.' : 'A bot takes your seat if a round is on.'}</p>`, [['Yes', 'boom', () => {
+    if (host) { LS('host', null); clearInterval(host.beat); const n = net, m = { k: 'end', ep: host.S.ep, h: host.S.host }; n.send(m); setTimeout(() => n.send(m), 250); setTimeout(() => n.send(m), 500); } else raw({ t: 'leave' });
+    setTimeout(goHome, 700); }], ['Cancel', 'plain']])]);
   b.push(['Close menu', 'plain']);
   modal('Room ' + code, '', b);
 };
@@ -3435,6 +3684,7 @@ const keepOn = async () => { try { if (net && !document.hidden && navigator.wake
 document.addEventListener('visibilitychange', () => { if (!document.hidden && net) { net.wake(); keepOn(); if (host) host.changed(); else raw({ t: 'sync' }); } });
 window.addEventListener('online', () => net && net.wake());
 document.addEventListener('pointerdown', keepOn);
+setInterval(() => { const u = G && G.undo && G.phase === 'play' && G.mine.includes(G.undo.s) ? Math.ceil((G.undo.end - Date.now()) / 1000) : 0; $('undoBtn').hidden = u < 1; if (u > 0) $('undoBtn').textContent = `↩ Undo (${u})`; }, 200);
 setInterval(() => { const l = Math.ceil((myEnds - Date.now()) / 1000), on = G && G.phase === 'play' && myEnds > 0; $('clock').hidden = !on; if (on) { $('clock').textContent = Math.max(0, l) + 's'; $('clock').classList.toggle('low', l <= 10); } }, 250);
 setInterval(status, 2000);
 
