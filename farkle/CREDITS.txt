@@ -1,4 +1,4 @@
-Farkle Table uses:
+The Effin Dice Game uses:
 - three.js 0.170 (MIT License, Copyright 2010-2024 three.js authors) and cannon-es 0.20 (MIT License, Copyright 2015 cannon.js authors), bundled in vendor/table3d.js
 - qrcode-generator (MIT License, Copyright 2009 Kazuhiko Arase), vendor/qrcode.js
 - Shrikhand (SIL Open Font License 1.1, Copyright 2015 Jonathan Pinhorn) and Barlow (SIL Open Font License 1.1, Copyright 2017 The Barlow Project Authors), in fonts/

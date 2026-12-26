@@ -59,7 +59,7 @@ body > #tray { display: none; }
 
 /* front page */
 .homegrid { max-width: 480px; margin: auto; padding: 10px var(--gut) 20px; display: grid; gap: 14px; }
-.hero h1 { font: 400 clamp(72px, 25vw, 116px)/.9 var(--show); text-align: center; color: var(--bone); padding-top: 8px; text-shadow: 0 5px 0 var(--felt); }
+.hero h1 { font: 400 clamp(46px, 16.2vw, 80px)/1 var(--show); white-space: nowrap; text-align: center; color: var(--bone); padding-top: 8px; text-shadow: 0 4px 0 var(--felt); }
 .hero .slot { height: clamp(220px, 40vh, 400px); margin: 12px -4px 0; } .hero #turnbox, .hero #call { display: none; }
 .herotxt { text-align: center; font-weight: 600; min-height: 24px; margin-top: 4px; color: var(--butter); }
 .door { display: grid; gap: 11px; } .door label { margin-bottom: -7px; } .joinrow { display: grid; grid-template-columns: 1fr 112px; gap: 10px; } #codeIn { text-transform: uppercase; font-weight: 700; } #codeIn::placeholder { text-transform: none; font-weight: 500; }
@@ -70,7 +70,7 @@ body > #tray { display: none; }
 .col { display: grid; gap: 26px; align-content: start; } .invite { display: flex; gap: 16px; align-items: center; background: var(--felt); border-radius: 20px; padding: 14px; } .invite > div:last-child { flex: 1; } #qr { background: #fff; border-radius: 10px; padding: 8px; width: 124px; flex: none; } #qr svg { width: 100%; height: auto; }
 .invite .lab { color: #ffe1da; } #lcode { display: block; font: 700 42px/1.05 Barlow, sans-serif; letter-spacing: .06em; margin: 0 0 8px; }
 #seatList { display: grid; gap: 1px; margin-bottom: 12px; } #seatList li { display: flex; align-items: center; gap: 12px; min-height: 58px; border-bottom: 1px solid var(--line); } #seatList li > svg { width: 38px; height: 38px; flex: none; } #seatList div { flex: 1; line-height: 1.2; } #seatList b { font-size: 19px; display: block; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; } #seatList small { color: var(--soft); font-size: 15px; }
-#skins { display: grid; grid-template-columns: repeat(8, minmax(0, 1fr)); gap: 6px; } #skins button { padding: 5px; border-radius: 12px; min-height: 44px; } #skins button[aria-pressed=true] { background: var(--wine3); box-shadow: 0 0 0 2.5px var(--butter); } #skins button:disabled { opacity: .22; }
+#skins { display: grid; grid-template-columns: repeat(8, minmax(0, 1fr)); gap: 6px; } #skins button { padding: 5px; border-radius: 12px; min-height: 44px; } #skins button[aria-pressed=true] { background: var(--wine3); box-shadow: 0 0 0 2.5px var(--butter); } #skins button:disabled { opacity: .22; } #lbShake { margin-top: 10px; padding: 6px 0; }
 .rule { padding: 11px 0; border-bottom: 1px solid var(--line); } .rule > span { font-weight: 600; display: block; } .rule small { color: var(--soft); font-size: 15px; display: block; line-height: 1.3; }
 .seg { display: flex; gap: 6px; margin-top: 8px; } .seg button { flex: 1; min-height: 44px; border-radius: 11px; background: var(--wine2); font-weight: 600; font-size: 16.5px; line-height: 1.15; padding: 4px 6px; } .seg button[aria-pressed=true] { background: var(--bone); color: var(--ink); } .seg button:disabled { cursor: default; } .seg button:disabled:not([aria-pressed=true]) { opacity: .45; }
 .lobfoot { position: fixed; inset: auto 0 0; padding: 12px var(--gut) calc(16px + var(--sab)); background: var(--wine); border-top: 1px solid var(--line); z-index: 4; } .lobfoot > * { max-width: 536px; margin-inline: auto; } .lobfoot p { text-align: center; font-size: 15.5px; color: var(--soft); margin-bottom: 8px; }
@@ -127,7 +127,7 @@ body > #tray { display: none; }
 
 /* unfolded phones, tablets, laptops: chat sits beside the table */
 @media (min-width: 700px) and (min-height: 500px) {
-  .homegrid { max-width: 1040px; grid-template-columns: 1.15fr 1fr; gap: 40px; align-items: center; min-height: 100%; padding: 24px 36px; } .hero .slot { height: min(56vh, 480px); } .hero h1 { font-size: clamp(92px, 14vw, 150px); }
+  .homegrid { max-width: 1040px; grid-template-columns: 1.15fr 1fr; gap: 40px; align-items: center; min-height: 100%; padding: 24px 36px; } .hero .slot { height: min(56vh, 480px); } .hero h1 { font-size: clamp(54px, 8vw, 88px); }
   .lobgrid { max-width: 940px; grid-template-columns: 1fr 1fr; gap: 26px 40px; padding: 10px 28px 20px; align-items: start; }
   [data-view=game] #game { margin-right: clamp(250px, 32vw, 340px); } #over, .ofoot { right: clamp(250px, 32vw, 340px); }
   [data-view=game] #chat { inset: 0 0 0 auto; width: clamp(250px, 32vw, 340px); height: 100%; max-height: none; transform: none; visibility: visible; border-radius: 0; box-shadow: none; border-left: 1px solid var(--line); z-index: 14; padding-top: var(--sat); }
@@ -138,7 +138,7 @@ body > #tray { display: none; }
 /* a phone on its side: tray left, everything else right */
 @media (orientation: landscape) and (max-height: 499px) {
   .stage { grid-template: 'tray bar' 46px 'tray pl' auto 'tray ctl' 1fr 'tray chat' auto / minmax(0, 1.25fr) minmax(0, 1fr); } .stage .bar { grid-area: bar; } #players { grid-area: pl; } #traySlot { grid-area: tray; } #controls { grid-area: ctl; align-self: end; } .chatbar { grid-area: chat; }
-  .pl svg:first-of-type { display: none; } .pl { padding: 4px 3px 6px; } .btn.tall { min-height: 54px; } .stickers { min-height: 54px; } .homegrid { max-width: 860px; grid-template-columns: 1fr 1fr; align-items: center; } .hero h1 { font-size: 64px; } .hero .slot { height: 190px; } #chat { height: 96dvh; max-height: 96dvh; max-width: 560px; margin: auto; }
+  .pl svg:first-of-type { display: none; } .pl { padding: 4px 3px 6px; } .btn.tall { min-height: 54px; } .stickers { min-height: 54px; } .homegrid { max-width: 860px; grid-template-columns: 1fr 1fr; align-items: center; } .hero h1 { font-size: 46px; } .hero .slot { height: 180px; } #chat { height: 96dvh; max-height: 96dvh; max-width: 560px; margin: auto; }
 }
 @media (max-height: 620px) and (orientation: portrait) { .pl svg:first-of-type { width: 20px; height: 20px; } .btn.tall { min-height: 56px; } .stickers { min-height: 56px; } .stickers svg { width: 38px; height: 38px; } }
 @media (max-width: 360px) { .btn.tall b { font-size: 19px; } .pl strong { font-size: 17px; } .invite { gap: 12px; } #qr { width: 104px; } #lcode { font-size: 34px; } }

@@ -1,5 +1,5 @@
 /* ============================================================
-   FARKLE TABLE: screens, chat, record book and staying connected.
+   THE EFFIN DICE GAME: screens, chat, record book and staying connected.
    One phone hosts and runs the rules (engine.js). Every phone, the
    host's included, draws the state it gets and sends taps back.
    ============================================================ */
@@ -328,6 +328,7 @@ function drawLobby() {
   $('skins').parentElement.hidden = !mine;
   $('skins').innerHTML = SKIN_IDS.map(k => `<button data-skin="${k}" aria-label="${SKINS[k].name} dice" aria-pressed="${!!mine && mine.skin === k}" ${used.includes(k) && !(mine && mine.skin === k) ? 'disabled' : ''}>${dieSVG(5, k)}</button>`).join('');
   $('rules').innerHTML = RULES.map(([k, name, tip, f]) => `<div class="rule"><span id="r-${k}">${name}</span>${tip ? `<small>${tip}</small>` : ''}<div class="seg" role="group" aria-labelledby="r-${k}">${(iHost() ? CHOICES[k] : [V.opts[k]]).map(v => `<button data-opt="${k}" data-v='${JSON.stringify(v)}' aria-pressed="${V.opts[k] === v}" ${iHost() ? '' : 'disabled'}>${f(v)}</button>`).join('')}</div></div>`).join('');
+  $('lbShake').setAttribute('aria-checked', set.shake);
   const seat = !iHost() && !mine && n < MAX_SEATS; $('bStart').hidden = !iHost() && !seat; $('bStart').disabled = iHost() && n < 2; $('bStart').textContent = seat ? 'Take a seat' : 'Start the game';
   const h = V.seats.find(s => s.pid === V.host); $('lobNote').textContent = iHost() ? (n < 2 ? 'Send the link, or add a computer player to practice.' : `${plural(n, 'player')} at the table`) : seat ? 'You don’t have a seat right now.' : mySeat() < 0 ? 'The table is full, so you’re watching.' : `${h ? h.name : 'The host'} starts the game and picks the rules.`;
 }
@@ -353,22 +354,22 @@ function drawGame() {
   let st = '';
   if (act) {
     const left = t.left && t.stage === 'ready' ? t.left : null;
-    if (t.stage === 'ready') { put(roll, 'Roll all six', ''); roll.disabled = idle; $('bBank').hidden = !left; if (left) { put(bank, `Roll ${left.n === 6 ? 'hot dice' : plural(left.n, 'die').replace('dies', 'dice')}`, `Start with ${fmt(left.pts)}${set.odds ? `, ${Math.round(farkleRisk(left.n) * 100)}% farkle risk` : ''}`); bank.disabled = idle; } st = idle ? 'Rolling…' : left ? `${N[left.s].name} left ${plural(left.n, 'die').replace('dies', 'dice')} on the table` : set.shake ? 'Tap the dice, or shake your phone' : 'Tap the dice or the button'; }
+    if (t.stage === 'ready') { put(roll, 'Roll all six', ''); roll.disabled = idle; $('bBank').hidden = !left; if (left) { put(bank, `Roll ${left.n === 6 ? 'hot dice' : plural(left.n, 'die').replace('dies', 'dice')}`, `Start with ${fmt(left.pts)}${set.odds ? `, ${Math.round(farkleRisk(left.n) * 100)}% farkle risk` : ''}`); bank.disabled = idle; } st = idle ? 'Rolling…' : left ? `${N[left.s].name} left ${plural(left.n, 'die').replace('dies', 'dice')} on the table` : set.shake ? 'Shake your phone, or tap the dice' : 'Tap the dice or the button'; }
     else {
       const n = free.length - s.length || 6, hot = pick && s.length === free.length, total = t.pts + best.pts, can = who.open || total >= R.open;
       $('bBank').hidden = false;
       put(roll, hot ? 'Roll all six again' : s.length && pick ? `Roll ${n} ${n === 1 ? 'die' : 'dice'}` : 'Roll again', pick && s.length ? (set.odds ? `${Math.round(farkleRisk(n) * 100)}% farkle risk` : '') : pick ? 'Pick dice first' : ''); roll.disabled = !pick;
       put(bank, t.stage === 'pick' && !rolling ? `Bank ${fmt(total)}` : 'Bank', !pick ? '' : can ? `Makes ${fmt(who.score + total)}` : `Need ${fmt(R.open)} to get on`); bank.disabled = !pick || !can;
       const topOther = Math.max(...N.filter((_, i) => i !== t.s).map(x => x.score));
-      st = rolling || sent ? 'Rolling…' : t.stage === 'bust' ? (t.pts ? `That cost you ${fmt(t.pts)}` : 'Nothing scored') : t.stage === 'done' ? 'Banked' : S.final && who.score + total <= topOther ? `You need ${fmt(topOther - who.score + 1)} this turn to win` : hot ? 'All six score. You get all of them back.' : s.length ? 'Roll the rest, or bank' : 'Tap the dice you want to keep';
+      st = rolling || sent ? 'Rolling…' : t.stage === 'bust' ? (t.pts ? `That cost you ${fmt(t.pts)}` : 'Nothing scored') : t.stage === 'done' ? 'Banked' : S.final && who.score + total <= topOther ? `You need ${fmt(topOther - who.score + 1)} this turn to win` : hot ? 'All six score. You get all of them back.' : s.length ? (set.shake ? 'Shake to roll the rest, or bank' : 'Roll the rest, or bank') : 'Tap the dice you want to keep';
     }
   } else st = S.phase !== 'play' ? '' : rolling ? `${name} is rolling…` : who.auto ? `The computer is playing for ${who.name}` : t.stage === 'ready' ? `Waiting for ${name} to roll` : t.stage === 'pick' ? `${name} is choosing` : t.stage === 'bust' ? `${name} farkled` : `${name} banked ${fmt(t.pts)}`;
   if (got && $('tray').classList.contains('tight')) st = $('tSel').textContent;
   if (outed) st = 'The computer is playing your turns';
   if (S.phase === 'play' && mySeat() < 0) st += '. You’re watching.';
-  $('stat').textContent = st;
+  $('stat').textContent = SH.on ? shakeWord : st;
   if (act && t.stage === 'ready' && drawGame.ping !== S.q) { drawGame.ping = S.q; sfx.turn(); buzz([40, 60, 40]); if (document.hidden) document.title = 'Your turn!'; }
-  if (!act || !document.hidden) document.title = 'Farkle Table';
+  if (!act || !document.hidden) document.title = 'The Effin Dice Game';
 }
 setInterval(() => { const c = document.querySelector('.clock'); if (c && V && V.ends) { const f = Math.max(0, Math.min(1, (V.ends - Date.now()) / (V.opts.timer * 1000))); c.style.transform = `scaleX(${f})`; const s = Math.ceil((V.ends - Date.now()) / 1000); if (myTurn() && s <= 5 && s > 0 && s !== setInterval.s) { setInterval.s = s; sfx.tap(); } } else if (c) c.style.transform = 'scaleX(0)'; }, 200);
 
@@ -519,27 +520,28 @@ function openCard() {
   const rows = [[dc([1]), 'Each 1', 100], [dc([5]), 'Each 5', 50], [dc([1, 1, 1]), 'Three 1s', R.ones], [dc([2, 2, 2]), 'Three 2s', 200], [dc([3, 3, 3]), 'Three 3s', 300], [dc([4, 4, 4]), 'Three 4s', 400], [dc([5, 5, 5]), 'Three 5s', 500], [dc([6, 6, 6]), 'Three 6s', 600], [dc([3, 3, 3, 3]), 'Four of a kind', big[0]], [dc([4, 4, 4, 4, 4]), 'Five of a kind', big[1]], [dc([6, 6, 6, 6, 6, 6]), 'Six of a kind', big[2]], [dc([1, 2, 3, 4, 5, 6]), 'Straight', 1500], [dc([2, 2, 3, 3, 6, 6]), 'Three pairs', 1500], [dc([2, 2, 2, 5, 5, 5]), 'Two triplets', 2500]];
   sheet('How to play', '', `<ol class="steps"><li>Roll six dice, then tap the ones you want to keep. At least one has to score.</li><li>Roll the rest to build up points, or bank what you have.</li><li>If a roll has nothing that scores, that’s a farkle. You lose the points from that turn.</li><li>If all six dice score, you have hot dice and roll all six again.</li><li>${R.open ? `You need ${fmt(R.open)} in one turn to get on the board. ` : ''}The first to ${fmt(R.target)} sets the mark, and everyone else gets one last turn to beat it.</li>${R.pen ? '<li>Three farkles in a row costs you 1,000 points.</li>' : ''}</ol><h2 style="margin:10px 0 0">What scores</h2><table class="card">${rows.map(([d, n, p]) => `<tr><td>${d}<span>${n}</span></td><td>${typeof p === 'number' ? fmt(p) : p}</td></tr>`).join('')}</table><p class="fine">${R.big === 'flat' ? '' : 'Bigger sets multiply the three-of-a-kind score. '}Sets only count when rolled together in one throw.</p><h2 style="margin:10px 0 0">Farkle risk by number of dice</h2><div class="facts">${[1, 2, 3, 4, 5, 6].map(n => `<div><b>${Math.round(farkleRisk(n) * 100)}%</b><span>rolling ${n}</span></div>`).join('')}</div>`, { full: true, keep: true });
 }
-const TOGS = [['sound', 'Sound', ''], ['buzz', 'Vibration', 'Android phones only'], ['shake', 'Shake to roll', 'Shake your phone instead of tapping Roll'], ['odds', 'Show farkle risk', 'The chance shown on the Roll button'], ['hints', 'Dim dice that don’t score', ''], ['three', '3D dice', 'Turn this off if your phone is slow. The page reloads.']];
+const TOGS = [['sound', 'Sound', ''], ['buzz', 'Vibration', 'Android phones only'], ['shake', 'Shake to roll', 'Shake your phone to throw the dice. Only changes your phone.'], ['odds', 'Show farkle risk', 'The chance shown on the Roll button'], ['hints', 'Dim dice that don’t score', ''], ['three', '3D dice', 'Turn this off if your phone is slow. The page reloads.']];
 function openMenu() {
   const inG = !!V, hostSeat = V && V.seats.find(s => s.pid === V.host);
   const d = sheet('Menu', '', `${inG ? `<div class="tally"><span>Room <b>${esc(code)}</b></span><span>Running on <b>${iHost() ? 'your phone' : esc(hostSeat ? hostSeat.name : '') + '’s phone'}</b></span></div><button class="btn bone small" data-do="share">Send the invite link</button>` : ''}<div>${TOGS.map(([k, n, s]) => `<button class="tog" role="switch" aria-checked="${set[k]}" data-set="${k}"><span>${n}${s ? `<small>${s}</small>` : ''}</span><i></i></button>`).join('')}</div>${inG && iHost() && V.phase === 'play' ? '<button class="btn plain small" data-do="stop">End this game for everyone</button>' : ''}${inG ? '<button class="btn danger small" data-do="leave">Leave the table</button>' : ''}`);
-  d.addEventListener('click', async e => {
+  d.addEventListener('click', e => {
     const t = e.target.closest('[data-set]'), b = e.target.closest('[data-do]');
-    if (t) { const k = t.dataset.set; set[k] = !set[k]; if (k === 'shake' && set.shake && window.DeviceMotionEvent && DeviceMotionEvent.requestPermission) { try { if (await DeviceMotionEvent.requestPermission() !== 'granted') set.shake = false; } catch (x) { set.shake = false; } } t.setAttribute('aria-checked', set[k]); LS('set', set); sfx.tap(); if (k === 'three') { if (host) LS('host', { at: Date.now(), S: host.S }); return location.reload(); } place(); render(); }
+    if (t && t.dataset.set === 'shake') { sfx.tap(); return setShake(!set.shake).then(render); }
+    if (t) { const k = t.dataset.set; set[k] = !set[k]; t.setAttribute('aria-checked', set[k]); LS('set', set); sfx.tap(); if (k === 'three') { if (host) LS('host', { at: Date.now(), S: host.S }); return location.reload(); } place(); render(); }
     if (!b) return; const k = b.dataset.do;
     if (k === 'share') return share();
     if ((k === 'stop' || k === 'leave') && !b.dataset.sure) { b.dataset.sure = 1; b.className = 'btn danger small'; b.textContent = k === 'stop' ? 'Tap again to end it. Nothing is saved.' : 'Tap again to leave'; return; }
     d.remove(); if (k === 'stop') act({ t: 'lobby' }); if (k === 'leave') leave();
   });
 }
-async function share() { const u = inviteURL(), text = `Come play Farkle! Room ${code}`; try { if (navigator.share) return void await navigator.share({ title: 'Farkle', text, url: u }); } catch (e) { if (e.name === 'AbortError') return; } try { await navigator.clipboard.writeText(u); toast('Invite link copied'); } catch (e) { sheet('Invite link', '', `<p style="user-select:text;-webkit-user-select:text;overflow-wrap:anywhere">${esc(u)}</p>`); } }
+async function share() { const u = inviteURL(), text = `Come play The Effin Dice Game! Room ${code}`; try { if (navigator.share) return void await navigator.share({ title: 'The Effin Dice Game', text, url: u }); } catch (e) { if (e.name === 'AbortError') return; } try { await navigator.clipboard.writeText(u); toast('Invite link copied'); } catch (e) { sheet('Invite link', '', `<p style="user-select:text;-webkit-user-select:text;overflow-wrap:anywhere">${esc(u)}</p>`); } }
 function openSeat(i) {
   const s = V.seats[i]; if (!s) return; const st = s.st, p = readBook(book.games).people.find(x => sameName(x.name, s.name));
   const d = sheet(esc(s.name), '', `<div class="facts"><div><b>${fmt(s.score)}</b><span>this game</span></div><div><b>${fmt(st.best)}</b><span>best turn</span></div><div><b>${st.fark}</b><span>${st.fark === 1 ? 'farkle' : 'farkles'}</span></div><div><b>${fmt(st.lost)}</b><span>farkled away</span></div><div><b>${st.hot}</b><span>hot dice</span></div><div><b>${st.rolls}</b><span>rolls</span></div></div>${p ? '<button class="btn plain small" data-do="full">All-time record</button>' : ''}${iHost() && s.pid !== me && !s.bot && !s.gone && V.phase === 'play' ? '<button class="btn plain small" data-do="kick">Let the computer play for them</button>' : ''}`);
   d.addEventListener('click', e => { const b = e.target.closest('[data-do]'); if (!b) return; d.remove(); if (b.dataset.do === 'full') openPerson(s.name); else act({ t: 'kick', pid: s.pid }); });
 }
-function saveBackup() { const a = document.createElement('a'); a.href = URL.createObjectURL(new Blob([JSON.stringify({ farkle: 1, ...book })], { type: 'application/json' })); a.download = `farkle-records-${new Date().toLocaleDateString('en-CA')}.json`; a.click(); setTimeout(() => URL.revokeObjectURL(a.href), 5000); }
-function loadBackup() { const i = document.createElement('input'); i.type = 'file'; i.accept = '.json,application/json'; i.onchange = async () => { try { const o = JSON.parse(await i.files[0].text()), n = book.games.length; if (!Array.isArray(o.games)) throw 0; keepGames(o.games); toast(`${plural(book.games.length - n, 'game')} added`); } catch (e) { toast('That isn’t a Farkle backup file'); } }; i.click(); }
+function saveBackup() { const a = document.createElement('a'); a.href = URL.createObjectURL(new Blob([JSON.stringify({ farkle: 1, ...book })], { type: 'application/json' })); a.download = `effin-dice-records-${new Date().toLocaleDateString('en-CA')}.json`; a.click(); setTimeout(() => URL.revokeObjectURL(a.href), 5000); }
+function loadBackup() { const i = document.createElement('input'); i.type = 'file'; i.accept = '.json,application/json'; i.onchange = async () => { try { const o = JSON.parse(await i.files[0].text()), n = book.games.length; if (!Array.isArray(o.games)) throw 0; keepGames(o.games); toast(`${plural(book.games.length - n, 'game')} added`); } catch (e) { toast('That isn’t a backup file from this game'); } }; i.click(); }
 
 /* ---------- Buttons ---------- */
 const tap = (id, fn) => { $(id).onclick = e => { sfx.tap(); fn(e); }; };
@@ -556,7 +558,7 @@ tap('bHost', () => needName() && startHosting()); tap('bJoinLink', () => needNam
 $('joinForm').onsubmit = e => { e.preventDefault(); const c = $('codeIn').value.toUpperCase().replace(/[^A-Z]/g, ''); if (c.length !== 5) return toast('Room codes are five letters'); if (needName()) joinRoom(c); };
 tap('rejoin', () => { const o = LS('in'); if (o) resume(o); });
 tap('bBook', () => openBook()); tap('gBook', () => openBook()); tap('bHelp', openCard); tap('gCard', openCard); tap('lbMenu', openMenu); tap('gMenu', openMenu); tap('lbBack', openMenu); tap('bShare', share);
-tap('bBot', () => act({ t: 'bot' })); tap('bStart', () => act(iHost() ? { t: 'start' } : { t: 'hi', name: myName(), skin: LS('skin') }));
+tap('lbShake', () => setShake(!set.shake)); tap('bBot', () => act({ t: 'bot' })); tap('bStart', () => act(iHost() ? { t: 'start' } : { t: 'hi', name: myName(), skin: LS('skin') }));
 $('seatList').onclick = e => { const b = e.target.closest('[data-kick]'); if (b) act({ t: 'kick', pid: b.dataset.kick }); };
 $('skins').onclick = e => { const b = e.target.closest('[data-skin]'); if (b) { sfx.tap(); LS('skin', b.dataset.skin); act({ t: 'skin', skin: b.dataset.skin }); } };
 $('rules').onclick = e => { const b = e.target.closest('[data-opt]'); if (b) { sfx.tap(); act({ t: 'opt', k: b.dataset.opt, v: JSON.parse(b.dataset.v) }); } };
@@ -573,11 +575,53 @@ document.addEventListener('click', e => {
   if (d.tab) { tab = d.tab; drawBook(); b.closest('.sheet').querySelector('.body').scrollTop = 0; } else if (d.who) openPerson(d.who); else if (d.game) openGame(d.game);
   else if (d.do === 'again') act({ t: 'start' }); else if (d.do === 'rules') act({ t: 'lobby' }); else if (d.do === 'book') openBook(); else if (d.do === 'chat') openChat(true); else if (d.do === 'save') saveBackup(); else if (d.do === 'load') loadBackup();
 });
-let shook = 0; addEventListener('devicemotion', e => { if (!set.shake || !myTurn() || rolling || sent) return; const a = e.acceleration || {}, m = Math.hypot(a.x || 0, a.y || 0, a.z || 0), now = Date.now(); if (m > 17) { if (now - shook > 90 && now - shook < 600) { shook = 0; if (V.t.stage === 'ready' || sel.length) doRoll(); } else shook = now; } });
+/* ---------- Shake to roll ----------
+   Each phone has its own switch. The dice rattle while you shake and are
+   thrown when you stop. */
+const SH = { on: false, live: false, beats: [], still: 0, last: 0, t0: 0, told: 0, timer: 0 };
+const shakeWord = 'Shaking… stop to throw';
+/* The dice a shake would throw right now, or null if it isn't the moment for it. */
+function shakeDice() {
+  if (!set.shake || !myTurn() || rolling || sent || document.querySelector('#modals .back') || $('chat').classList.contains('open')) return null;
+  const t = V.t; if (t.stage === 'ready') return [0, 1, 2, 3, 4, 5]; if (t.stage !== 'pick') return null;
+  if (!sel.length) return [];
+  const rest = freeDice(t).filter(i => !sel.includes(i)); return rest.length ? rest : [0, 1, 2, 3, 4, 5];
+}
+function onMotion(e) {
+  const a = e.acceleration, g = e.accelerationIncludingGravity, len = v => Math.hypot(v.x || 0, v.y || 0, v.z || 0);
+  const m = a && a.x != null ? len(a) : g && g.x != null ? Math.abs(len(g) - 9.81) : null;
+  if (m == null) return; SH.live = true;
+  if (!set.shake) return;
+  if (m < 11) { SH.still++; return; }
+  const now = Date.now(); SH.still = 0; if (SH.on) SH.last = now;
+  if (SH.beats.length && now - SH.beats[SH.beats.length - 1] < 75) return;
+  SH.beats = SH.beats.filter(t => now - t < 850); SH.beats.push(now);
+  if (SH.on) { clack(Math.min(.9, m / 32)); return buzz(8); }
+  if (SH.beats.length < 3) return; // one bump or a dropped phone isn't a shake
+  if (document.body.dataset.view === 'lobby' && now - SH.told > 2500) { SH.told = now; clack(.8); buzz(30); return toast('Shake works. It rolls the dice on your turn.'); }
+  const dice = shakeDice(); if (!dice) return;
+  if (!dice.length) { if (now - SH.told > 2500) { SH.told = now; toast('Tap the dice you want to keep, then shake'); } return; }
+  Object.assign(SH, { on: true, last: now, t0: now }); table.shake(dice); $('stat').textContent = shakeWord;
+  SH.timer = setInterval(() => { // thrown when the phone settles, or after a long shake
+    const n = Date.now(), ok = shakeDice(), stop = (SH.still >= 10 && n - SH.last > 240) || n - SH.last > 900 || n - SH.t0 > 3500;
+    if (ok && ok.length && !stop) return;
+    clearInterval(SH.timer); SH.on = false; SH.beats = [];
+    if (ok && ok.length) doRoll(); else if (!rolling) { table.shaking = null; place(); render(); }
+  }, 60);
+}
+addEventListener('devicemotion', onMotion);
+/* iPhones only share motion after the player says yes, and ask again on each visit. */
+const askMotion = async () => { const D = window.DeviceMotionEvent; if (!D) return false; if (!D.requestPermission) return true; try { return await D.requestPermission() === 'granted'; } catch (e) { return false; } };
+async function setShake(on) {
+  const ok = !on || await askMotion(); set.shake = on && ok; LS('set', set); $('lbShake').setAttribute('aria-checked', set.shake); document.querySelectorAll('[data-set=shake]').forEach(b => b.setAttribute('aria-checked', set.shake));
+  if (on && !ok) return toast('This phone didn’t allow motion, so shaking won’t work here', 3600);
+  if (on) { toast('Shake to roll is on'); setTimeout(() => { if (set.shake && !SH.live && !document.hidden) { setShake(false); toast('No motion sensor found, so shake to roll is off', 3600); } }, 2200); }
+}
+if (set.shake && window.DeviceMotionEvent && DeviceMotionEvent.requestPermission) addEventListener('click', askMotion, { once: true });
 
 /* ---------- Staying connected ---------- */
 let lock; async function awake() { try { if (document.body.dataset.view !== 'home' && !document.hidden) { lock = lock && !lock.released ? lock : await navigator.wakeLock.request('screen'); } else if (lock) { lock.release(); lock = null; } } catch (e) {} }
-const wake = () => { if (document.hidden) return; awake(); lastLoop = Date.now(); quiet = 0; if (net) { net.wake(); if (host) host.onChange(); else act({ t: 'hi', name: myName(), skin: LS('skin'), watch: watching, keep: true }); } document.title = 'Farkle Table'; };
+const wake = () => { if (document.hidden) return; awake(); lastLoop = Date.now(); quiet = 0; if (net) { net.wake(); if (host) host.onChange(); else act({ t: 'hi', name: myName(), skin: LS('skin'), watch: watching, keep: true }); } document.title = 'The Effin Dice Game'; };
 document.addEventListener('visibilitychange', wake); addEventListener('online', wake); addEventListener('pageshow', e => e.persisted && wake());
 addEventListener('hashchange', () => { const c = linkCode(); if (c && c !== code) { if (net) reset(); view(); } });
 if (window.visualViewport && /iP(hone|ad|od)/.test(navigator.userAgent)) visualViewport.addEventListener('resize', () => { $('chat').style.bottom = Math.max(0, innerHeight - visualViewport.height - visualViewport.offsetTop) + 'px'; });

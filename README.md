@@ -6,9 +6,9 @@ Play: https://jimsterjim.github.io/blokus-blast/
 
 The whole game is `index.html`.
 
-## Farkle
+## The Effin Dice Game
 
-A dice game for up to five people, each on their own phone, with chat and a shared record book.
+A Farkle dice game for up to five people, each on their own phone, with chat and a shared record book.
 
 Play: https://jimsterjim.github.io/blokus-blast/farkle/
 

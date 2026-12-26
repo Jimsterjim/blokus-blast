@@ -3,24 +3,24 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, interactive-widget=resizes-content">
-<title>Farkle Table</title>
+<title>The Effin Dice Game</title>
 <meta name="description" content="A push-your-luck dice game for up to five people, each on their own phone. No app or account needed.">
 <meta name="theme-color" content="#3a0a14">
-<meta property="og:title" content="Come play Farkle">
+<meta property="og:title" content="Come play The Effin Dice Game">
 <meta property="og:description" content="Up to five players, each on their own phone. Tap to join the table.">
 <meta name="robots" content="noindex">
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="icon" href="icon.svg" type="image/svg+xml">
 <link rel="apple-touch-icon" href="icon-192.png">
 <link rel="preload" href="fonts/shrikhand.woff2" as="font" type="font/woff2" crossorigin>
-<link rel="stylesheet" href="style.css?v=1">
+<link rel="stylesheet" href="style.css?v=2">
 </head>
 <body data-view="home">
 
 <main id="home" class="view">
   <div class="homegrid">
     <div class="hero">
-      <h1>Farkle</h1>
+      <h1>The Effin<br>Dice Game</h1>
       <div id="heroSlot" class="slot"></div>
       <p id="heroTxt" class="herotxt">Tap the dice to try a roll</p>
     </div>
@@ -48,7 +48,7 @@
       <div><span class="lab">Room code</span><strong id="lcode"></strong><button id="bShare" class="btn bone small">Send the invite link</button></div>
     </section>
     <section><h2 id="seatHead">Players</h2><ul id="seatList"></ul><button id="bBot" class="btn plain small">Add a computer player</button></section>
-    <section><h2>Your dice</h2><div id="skins" role="group" aria-label="Pick your dice"></div></section></div>
+    <section><h2>Your dice</h2><div id="skins" role="group" aria-label="Pick your dice"></div><button id="lbShake" class="tog" role="switch" aria-checked="false"><span>Shake to roll<small>Shake your phone to throw the dice on your turn. This only changes your phone.</small></span><i></i></button></section></div>
     <section><h2>Rules</h2><div id="rules"></div></section>
   </div>
   <footer class="lobfoot"><p id="lobNote"></p><button id="bStart" class="btn butter">Start the game</button></footer>
@@ -87,11 +87,11 @@
 <div id="toast" role="status"></div>
 <canvas id="fx" aria-hidden="true"></canvas>
 
-<script src="vendor/qrcode.js?v=1"></script>
-<script src="engine.js?v=1"></script>
-<script src="net.js?v=1"></script>
-<script src="table.js?v=1"></script>
-<script src="art.js?v=1"></script>
-<script src="app.js?v=1"></script>
+<script src="vendor/qrcode.js?v=2"></script>
+<script src="engine.js?v=2"></script>
+<script src="net.js?v=2"></script>
+<script src="table.js?v=2"></script>
+<script src="art.js?v=2"></script>
+<script src="app.js?v=2"></script>
 </body>
 </html>

@@ -1,5 +1,5 @@
 /* ============================================================
-   FARKLE ENGINE: scoring, turns, computer players and game stats.
+   THE EFFIN DICE GAME, rules engine: scoring, turns, computer players and game stats.
    Runs only on the phone that is hosting. No screen code in here,
    so it can be tested on its own (see test/engine.test.js).
    ============================================================ */
